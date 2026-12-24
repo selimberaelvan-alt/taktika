@@ -62,6 +62,7 @@ import {
   getPendingUserPlayoffMatch,
   preparePlayoffRound,
 } from './src/game/playoff';
+import { applyNamePack, TaktikaNamePack } from './src/game/namePack';
 import { applyThemeMode, colors, makeStyles, ThemeMode } from './src/theme';
 
 type Tab = 'home' | 'squad' | 'transfer' | 'fixtures' | 'table';
@@ -176,6 +177,13 @@ export default function App() {
         t.id === teamId ? { ...t, name: trimmedName, short: trimmedShort } : t,
       ),
     });
+  };
+
+  const handleImportNamePack = (pack: TaktikaNamePack) => {
+    if (!game) return { teamsUpdated: 0, playersUpdated: 0 };
+    const { nextGame, teamsUpdated, playersUpdated } = applyNamePack(game, pack);
+    update(nextGame);
+    return { teamsUpdated, playersUpdated };
   };
 
   const handleDeleteSlot = async (targetSlot: SaveSlot) => {
@@ -970,6 +978,7 @@ export default function App() {
               onOpenMainMenu={() => setShowMainMenu(true)}
               onRenamePlayer={handleRenamePlayer}
               onRenameTeam={handleRenameTeam}
+              onImportNamePack={handleImportNamePack}
               onUpdateSettings={handleUpdateSettings}
               themeMode={themeMode}
               onToggleTheme={handleToggleTheme}

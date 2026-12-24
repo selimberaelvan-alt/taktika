@@ -34,6 +34,9 @@
         "projectId": "309e2563-572f-426b-afdd-444f267cc15d"
       }
     },
-    "owner": "kantinci"
+    "owner": "kantinci",
+    "plugins": [
+      "expo-sharing"
+    ]
   }
 }

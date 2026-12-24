@@ -1,12 +1,16 @@
+import * as DocumentPicker from 'expo-document-picker';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import React, { useMemo, useState } from 'react';
-import { Alert, FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { exportNamePack, parseNamePack, TaktikaNamePack } from '../game/namePack';
 import { GameState, Player, Team } from '../game/types';
 import { colors, makeStyles, radius, space } from '../theme';
 import { TeamBadge } from './TeamBadge';
 import { Button } from './ui';
 
-type EditorTab = 'players' | 'teams';
+type EditorTab = 'players' | 'teams' | 'pack';
 
 /**
  * Oyun içi Kulüp & Oyuncu İsim Editörü:
@@ -17,17 +21,21 @@ export function EditorModal({
   game,
   onRenamePlayer,
   onRenameTeam,
+  onImportNamePack,
   onClose,
 }: {
   visible: boolean;
   game: GameState;
   onRenamePlayer: (playerId: string, newName: string) => void;
   onRenameTeam: (teamId: string, newName: string, newShort: string) => void;
+  onImportNamePack: (pack: TaktikaNamePack) => { teamsUpdated: number; playersUpdated: number };
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<EditorTab>('players');
   const [onlyMyClub, setOnlyMyClub] = useState(true);
   const [query, setQuery] = useState('');
+  const [busyPack, setBusyPack] = useState(false);
+  const [pasteJson, setPasteJson] = useState('');
 
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
   const [playerNameInput, setPlayerNameInput] = useState('');
@@ -98,6 +106,76 @@ export function EditorModal({
     setEditingTeam(null);
   };
 
+  const handleImportFile = async () => {
+    try {
+      setBusyPack(true);
+      const res = await DocumentPicker.getDocumentAsync({
+        type: ['application/json', 'text/plain', '*/*'],
+        copyToCacheDirectory: true,
+      });
+      if (res.canceled || !res.assets?.length) return;
+      const asset = res.assets[0];
+      const raw = await new File(asset.uri).text();
+      const pack = parseNamePack(raw);
+      const { teamsUpdated, playersUpdated } = onImportNamePack(pack);
+      Alert.alert(
+        'İsim Paketi Uygulandı',
+        `${pack.packName ? `${pack.packName}\n\n` : ''}${teamsUpdated} kulüp ve ${playersUpdated} oyuncu adı güncellendi ve kaydına işlendi.`,
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Dosya okunamadı.';
+      Alert.alert('Yükleme Hatası', msg);
+    } finally {
+      setBusyPack(false);
+    }
+  };
+
+  const handleExportFile = async (onlyCurrentLeague: boolean) => {
+    try {
+      setBusyPack(true);
+      const pack = exportNamePack(game, onlyCurrentLeague);
+      const filename = onlyCurrentLeague
+        ? `taktika-isim-paketi-${game.leagueId}.json`
+        : 'taktika-isim-paketi-tum-ligler.json';
+      const outFile = new File(Paths.cache, filename);
+      outFile.write(JSON.stringify(pack, null, 2));
+      const canShare = await Sharing.isAvailableAsync();
+      if (!canShare) {
+        Alert.alert('Paylaşım Kullanılamıyor', `Dosya oluşturuldu: ${outFile.uri}`);
+        return;
+      }
+      await Sharing.shareAsync(outFile.uri, {
+        mimeType: 'application/json',
+        dialogTitle: 'Taktika İsim Paketi (.json)',
+        UTI: 'public.json',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Dosya dışa aktarılamadı.';
+      Alert.alert('Dışa Aktarma Hatası', msg);
+    } finally {
+      setBusyPack(false);
+    }
+  };
+
+  const handleApplyPastedJson = () => {
+    if (!pasteJson.trim()) {
+      Alert.alert('Boş Metin', 'Lütfen önce geçerli bir JSON isim paketi yapıştırın.');
+      return;
+    }
+    try {
+      const pack = parseNamePack(pasteJson);
+      const { teamsUpdated, playersUpdated } = onImportNamePack(pack);
+      setPasteJson('');
+      Alert.alert(
+        'İsim Paketi Uygulandı',
+        `${teamsUpdated} kulüp ve ${playersUpdated} oyuncu adı güncellendi ve kaydına işlendi.`,
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Geçersiz JSON biçimi.';
+      Alert.alert('Biçim Hatası', msg);
+    }
+  };
+
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaProvider>
@@ -124,17 +202,25 @@ export function EditorModal({
                 onPress={() => setTab('teams')}
                 style={[styles.segBtn, tab === 'teams' && styles.segActive]}
               >
-                <Text style={[styles.segTxt, tab === 'teams' && { color: '#06120B' }]}>Kulüpler ({game.teams.length})</Text>
+                <Text style={[styles.segTxt, tab === 'teams' && { color: '#06120B' }]}>Kulüpler</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setTab('pack')}
+                style={[styles.segBtn, tab === 'pack' && styles.segActive]}
+              >
+                <Text style={[styles.segTxt, tab === 'pack' && { color: '#06120B' }]}>Paket (.json)</Text>
               </Pressable>
             </View>
 
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder={tab === 'players' ? 'Oyuncu veya kulüp ara...' : 'Kulüp adı veya kısaltma ara...'}
-              placeholderTextColor={colors.faint}
-              style={styles.search}
-            />
+            {tab !== 'pack' && (
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={tab === 'players' ? 'Oyuncu veya kulüp ara...' : 'Kulüp adı veya kısaltma ara...'}
+                placeholderTextColor={colors.faint}
+                style={styles.search}
+              />
+            )}
 
             {tab === 'players' && (
               <View style={styles.filterRow}>
@@ -181,7 +267,7 @@ export function EditorModal({
                 );
               }}
             />
-          ) : (
+          ) : tab === 'teams' ? (
             <FlatList
               data={filteredTeams}
               keyExtractor={(t) => t.id}
@@ -202,6 +288,65 @@ export function EditorModal({
                 </Pressable>
               )}
             />
+          ) : (
+            <ScrollView
+              contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: 36, gap: 14 }}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.packCard}>
+                <Text style={styles.kicker}>DOSYADAN YÜKLE</Text>
+                <Text style={styles.packTitle}>İsim Paketi Yükle (.json)</Text>
+                <Text style={styles.packDesc}>
+                  Telefonundaki bir .json isim paketini seç; tüm eşleşen kulüp ve oyuncu adları aktif kaydına anında uygulanır.
+                  Oyuncular mevki ve güç sırasına göre eşleştiği için aynı dosya yeni açtığın tüm kariyerlerde de çalışır.
+                </Text>
+                <Button
+                  title={busyPack ? 'İşleniyor...' : 'Dosya Seç ve Kayda Uygula (.json)'}
+                  disabled={busyPack}
+                  onPress={handleImportFile}
+                />
+              </View>
+
+              <View style={styles.packCard}>
+                <Text style={styles.kicker}>ŞABLON & DIŞA AKTAR</Text>
+                <Text style={styles.packTitle}>Mevcut Kaydı Dosya Olarak Kaydet</Text>
+                <Text style={styles.packDesc}>
+                  Kendi isim paketini kolayca hazırlamak için önce şablonu dışa aktar, bilgisayar veya telefonda isimleri düzenle, sonra yukarıdan yükle.
+                </Text>
+                <View style={{ gap: 8 }}>
+                  <Button
+                    title="Sadece Bu Ligi Dışa Aktar (.json)"
+                    variant="ghost"
+                    disabled={busyPack}
+                    onPress={() => handleExportFile(true)}
+                  />
+                  <Button
+                    title="Tüm Ligleri Dışa Aktar (.json)"
+                    variant="ghost"
+                    disabled={busyPack}
+                    onPress={() => handleExportFile(false)}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.packCard}>
+                <Text style={styles.kicker}>HIZLI YAPIŞTIR</Text>
+                <Text style={styles.packTitle}>JSON Metni ile Uygula</Text>
+                <TextInput
+                  value={pasteJson}
+                  onChangeText={setPasteJson}
+                  multiline
+                  placeholder={'{\n  "teams": { "tr_gs": { "name": "...", "short": "..." } },\n  "squads": { "tr_gs": { "FV": ["..."] } }\n}'}
+                  placeholderTextColor={colors.faint}
+                  style={styles.jsonInput}
+                />
+                <Button
+                  title="Yapıştırılan Paketi Uygula"
+                  variant="ghost"
+                  onPress={handleApplyPastedJson}
+                />
+              </View>
+            </ScrollView>
           )}
 
           {/* Oyuncu Adı Düzenleme Dialogu */}
@@ -389,5 +534,26 @@ const styles = makeStyles(() => ({
     color: colors.text,
     fontSize: 14,
     fontWeight: '700',
+  },
+  packCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: space.lg,
+    gap: 10,
+  },
+  packTitle: { color: colors.text, fontSize: 16, fontWeight: '900' },
+  packDesc: { color: colors.muted, fontSize: 12.5, lineHeight: 18 },
+  jsonInput: {
+    backgroundColor: colors.bg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 10,
+    color: colors.text,
+    fontSize: 11.5,
+    minHeight: 110,
+    textAlignVertical: 'top',
   },
 }));

@@ -20,6 +20,7 @@ import { getPendingUserPlayoffMatch } from '../game/playoff';
 import { SaveSlot } from '../game/storage';
 import { computeTable } from '../game/table';
 import { getTactic } from '../game/tactics';
+import { TaktikaNamePack } from '../game/namePack';
 import { Facilities, GameState, Match, SponsorDeal } from '../game/types';
 import { colors, makeStyles, radius, space, ThemeMode } from '../theme';
 
@@ -46,6 +47,7 @@ interface Props {
   onOpenMainMenu: () => void;
   onRenamePlayer: (playerId: string, newName: string) => void;
   onRenameTeam: (teamId: string, newName: string, newShort: string) => void;
+  onImportNamePack: (pack: TaktikaNamePack) => { teamsUpdated: number; playersUpdated: number };
   onUpdateSettings: (s: { haptics: boolean; defaultSpeed: 'normal' | 'fast' }) => void;
   themeMode: ThemeMode;
   onToggleTheme: () => void;
@@ -74,6 +76,7 @@ export function HomeScreen({
   onOpenMainMenu,
   onRenamePlayer,
   onRenameTeam,
+  onImportNamePack,
   onUpdateSettings,
   themeMode,
   onToggleTheme,
@@ -689,6 +692,7 @@ export function HomeScreen({
         game={game}
         onRenamePlayer={onRenamePlayer}
         onRenameTeam={onRenameTeam}
+        onImportNamePack={onImportNamePack}
         onClose={() => setEditorOpen(false)}
       />
     </ScrollView>
