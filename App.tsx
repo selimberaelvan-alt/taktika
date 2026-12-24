@@ -51,6 +51,13 @@ import { TableScreen } from './src/screens/TableScreen';
 import { TeamSelectScreen } from './src/screens/TeamSelectScreen';
 import { TransferScreen } from './src/screens/TransferScreen';
 import {
+  FixturesIcon,
+  HomeIcon,
+  SquadIcon,
+  TableIcon,
+  TransferIcon,
+} from './src/components/NavIcons';
+import {
   finalizePlayoffRound,
   getPendingUserPlayoffMatch,
   preparePlayoffRound,
@@ -65,18 +72,34 @@ type Route =
   | { name: 'sim'; live: LiveMatch; others: Match[]; kind: SimKind }
   | { name: 'result'; matchId: string };
 
-const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'home', label: 'Ana Sayfa', icon: '◉' },
-  { key: 'squad', label: 'Kadro', icon: '☰' },
-  { key: 'transfer', label: 'Transfer', icon: '⇄' },
-  { key: 'fixtures', label: 'Fikstür', icon: '▦' },
-  { key: 'table', label: 'Puan', icon: '≡' },
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'home', label: 'Ana Sayfa' },
+  { key: 'squad', label: 'Kadro' },
+  { key: 'transfer', label: 'Transfer' },
+  { key: 'fixtures', label: 'Fikstür' },
+  { key: 'table', label: 'Puan' },
 ];
+
+function TabIcon({ tabKey, color }: { tabKey: Tab; color: string }) {
+  switch (tabKey) {
+    case 'home':
+      return <HomeIcon size={20} color={color} />;
+    case 'squad':
+      return <SquadIcon size={20} color={color} />;
+    case 'transfer':
+      return <TransferIcon size={20} color={color} />;
+    case 'fixtures':
+      return <FixturesIcon size={20} color={color} />;
+    case 'table':
+      return <TableIcon size={20} color={color} />;
+  }
+}
 
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [showMainMenu, setShowMainMenu] = useState(true);
   const [slot, setSlot] = useState<SaveSlot>(1);
+  const [creatingInSlot, setCreatingInSlot] = useState<SaveSlot | null>(null);
   const [game, setGame] = useState<GameState | null>(null);
   const [draftManager, setDraftManager] = useState<ManagerProfile | null>(null);
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -115,20 +138,44 @@ export default function App() {
     const g = await loadGame(nextSlot);
     if (g) setHapticsEnabled(g.settings?.haptics ?? true);
     setGame(g);
+    setCreatingInSlot(null);
     setShowMainMenu(false);
     setRoute({ name: 'main' });
     setTab('home');
     setLoading(false);
   };
 
-  const handleStartNewInSlot = async (targetSlot: SaveSlot) => {
-    await setActiveSlot(targetSlot);
-    setSlot(targetSlot);
-    setGame(null);
+  // Save koruması: Yeni kariyer başlatırken mevcut kayıt hemen silinmez;
+  // ancak menajer + takım seçilip kariyer onaylandığında ilgili slota yazılır.
+  const handleStartNewInSlot = (targetSlot: SaveSlot) => {
+    setCreatingInSlot(targetSlot);
     setDraftManager(null);
     setShowMainMenu(false);
     setRoute({ name: 'main' });
     setTab('home');
+  };
+
+  const handleRenamePlayer = (playerId: string, newName: string) => {
+    if (!game) return;
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    update({
+      ...game,
+      players: game.players.map((p) => (p.id === playerId ? { ...p, name: trimmed } : p)),
+    });
+  };
+
+  const handleRenameTeam = (teamId: string, newName: string, newShort: string) => {
+    if (!game) return;
+    const trimmedName = newName.trim();
+    const trimmedShort = newShort.trim().toUpperCase().slice(0, 3);
+    if (!trimmedName || !trimmedShort) return;
+    update({
+      ...game,
+      teams: game.teams.map((t) =>
+        t.id === teamId ? { ...t, name: trimmedName, short: trimmedShort } : t,
+      ),
+    });
   };
 
   const handleDeleteSlot = async (targetSlot: SaveSlot) => {
@@ -826,20 +873,32 @@ export default function App() {
         onDeleteSlot={handleDeleteSlot}
       />
     );
-  } else if (!game) {
+  } else if (creatingInSlot !== null || !game) {
+    const targetSlot = creatingInSlot ?? slot;
     content = !draftManager ? (
       <ManagerCreateScreen
         themeMode={themeMode}
         onToggleTheme={handleToggleTheme}
+        onBack={() => {
+          setCreatingInSlot(null);
+          setDraftManager(null);
+          setShowMainMenu(true);
+        }}
         onNext={setDraftManager}
       />
     ) : (
       <TeamSelectScreen
         manager={draftManager}
         onBack={() => setDraftManager(null)}
-        onStart={(id) => {
-          update(createNewGame(id, draftManager));
+        onStart={async (id) => {
+          const fresh = createNewGame(id, draftManager);
+          await setActiveSlot(targetSlot);
+          setSlot(targetSlot);
+          setGame(fresh);
+          await saveGame(fresh, targetSlot);
+          setCreatingInSlot(null);
           setDraftManager(null);
+          setTab('home');
         }}
       />
     );
@@ -907,12 +966,10 @@ export default function App() {
               onSelectSlot={handleSelectSlot}
               onDeleteSlot={handleDeleteSlot}
               onNewSeason={(newTeamId?: string) => update(startNewSeason(game, newTeamId))}
-              onNewCareer={async () => {
-                await clearGame(slot);
-                setDraftManager(null);
-                setGame(null);
-                setTab('home');
-              }}
+              onNewCareer={() => handleStartNewInSlot(slot)}
+              onOpenMainMenu={() => setShowMainMenu(true)}
+              onRenamePlayer={handleRenamePlayer}
+              onRenameTeam={handleRenameTeam}
               onUpdateSettings={handleUpdateSettings}
               themeMode={themeMode}
               onToggleTheme={handleToggleTheme}
@@ -974,10 +1031,14 @@ export default function App() {
         <View style={styles.tabBar}>
           {TABS.map((t) => {
             const active = t.key === tab;
+            const tint = active ? colors.accent : colors.faint;
             return (
               <Pressable key={t.key} style={styles.tab} onPress={() => setTab(t.key)}>
-                <Text style={[styles.tabIcon, active && { color: colors.accent }]}>{t.icon}</Text>
-                <Text style={[styles.tabLabel, active && { color: colors.accent }]}>{t.label}</Text>
+                <View style={[styles.tabIndicator, active && { backgroundColor: colors.accent }]} />
+                <TabIcon tabKey={t.key} color={tint} />
+                <Text style={[styles.tabLabel, active && { color: colors.accent, fontWeight: '800' }]}>
+                  {t.label}
+                </Text>
               </Pressable>
             );
           })}
@@ -1018,11 +1079,17 @@ const styles = makeStyles(() => ({
     flexDirection: 'row',
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    backgroundColor: colors.bg,
-    paddingTop: 8,
+    backgroundColor: colors.surface,
+    paddingTop: 2,
     paddingBottom: 6,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  tabIcon: { color: colors.faint, fontSize: 17 },
-  tabLabel: { color: colors.faint, fontSize: 10, fontWeight: '600' },
+  tab: { flex: 1, alignItems: 'center', gap: 3, paddingTop: 4 },
+  tabIndicator: {
+    width: 24,
+    height: 2.5,
+    borderRadius: 2,
+    marginBottom: 2,
+    backgroundColor: 'transparent',
+  },
+  tabLabel: { color: colors.faint, fontSize: 10, fontWeight: '600', letterSpacing: 0.2 },
 }));

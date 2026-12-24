@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CareerMuseumModal } from '../components/CareerMuseumModal';
 import { ClubModal, ClubTab } from '../components/ClubModal';
+import { EditorModal } from '../components/EditorModal';
 import { InboxModal } from '../components/InboxModal';
 import { ManagerAvatar } from '../components/ManagerAvatar';
 import { SaveSlotsModal } from '../components/SaveSlotsModal';
@@ -42,6 +43,9 @@ interface Props {
   onDeleteSlot: (slot: SaveSlot) => void;
   onNewSeason: (newTeamId?: string) => void;
   onNewCareer: () => void;
+  onOpenMainMenu: () => void;
+  onRenamePlayer: (playerId: string, newName: string) => void;
+  onRenameTeam: (teamId: string, newName: string, newShort: string) => void;
   onUpdateSettings: (s: { haptics: boolean; defaultSpeed: 'normal' | 'fast' }) => void;
   themeMode: ThemeMode;
   onToggleTheme: () => void;
@@ -67,6 +71,9 @@ export function HomeScreen({
   onDeleteSlot,
   onNewSeason,
   onNewCareer,
+  onOpenMainMenu,
+  onRenamePlayer,
+  onRenameTeam,
   onUpdateSettings,
   themeMode,
   onToggleTheme,
@@ -76,6 +83,7 @@ export function HomeScreen({
   const [clubTab, setClubTab] = useState<ClubTab>('facilities');
   const [slotsOpen, setSlotsOpen] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
 
   const openClub = (t: ClubTab) => {
@@ -548,7 +556,7 @@ export function HomeScreen({
             <View style={{ gap: space.sm }}>
               {!seasonOver && (
                 <Button
-                  title="⏩ Hızlı İlerle (4 Hafta Tatil)"
+                  title="Hızlı İlerle (4 Hafta Tatil)"
                   variant="ghost"
                   onPress={() => {
                     setQuickMenuOpen(false);
@@ -564,11 +572,27 @@ export function HomeScreen({
                 />
               )}
               <Button
-                title={`💾 Slot ${activeSlot} / Kayıtlar`}
+                title="Kadro & İsim Editörü"
+                variant="ghost"
+                onPress={() => {
+                  setQuickMenuOpen(false);
+                  setEditorOpen(true);
+                }}
+              />
+              <Button
+                title={`Slot ${activeSlot} / Kayıtlar`}
                 variant="ghost"
                 onPress={() => {
                   setQuickMenuOpen(false);
                   setSlotsOpen(true);
+                }}
+              />
+              <Button
+                title="Ana Menüye Dön"
+                variant="ghost"
+                onPress={() => {
+                  setQuickMenuOpen(false);
+                  onOpenMainMenu();
                 }}
               />
               <Button
@@ -660,6 +684,13 @@ export function HomeScreen({
         onClose={() => setSlotsOpen(false)}
       />
       <InboxModal visible={inboxOpen} game={game} onClose={() => setInboxOpen(false)} />
+      <EditorModal
+        visible={editorOpen}
+        game={game}
+        onRenamePlayer={onRenamePlayer}
+        onRenameTeam={onRenameTeam}
+        onClose={() => setEditorOpen(false)}
+      />
     </ScrollView>
   );
 }

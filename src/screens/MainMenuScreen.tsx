@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import Svg, { Circle, Line, Rect } from 'react-native-svg';
+import { MoreDotsIcon, PlayIcon, PlusIcon, ThemeIcon } from '../components/NavIcons';
 import { listSlotSummaries, SaveSlot, SlotSummary } from '../game/storage';
 import { colors, makeStyles, radius, space, ThemeMode } from '../theme';
-import { Button, Card } from '../components/ui';
 
 const APP_ICON = require('../../assets/icon.png');
 
@@ -36,33 +37,48 @@ export function MainMenuScreen({
   }, [activeSlot, hasActiveGame]);
 
   const activeMeta = slots[activeSlot - 1];
-  const firstEmptySlot = ([1, 2, 3] as SaveSlot[]).find((s) => !slots[s - 1]) ?? activeSlot;
+  const firstEmptySlot = ([1, 2, 3] as SaveSlot[]).find((s) => !slots[s - 1]);
 
   const handleNewPress = () => {
-    const empty = ([1, 2, 3] as SaveSlot[]).find((s) => !slots[s - 1]);
-    if (empty) {
-      onNewCareer(empty);
+    if (firstEmptySlot) {
+      onNewCareer(firstEmptySlot);
       return;
     }
     Alert.alert(
-      'Tüm Slotlar Dolu',
-      `3 kayıt slotu da dolu. Yeni kariyer Slot ${activeSlot} üzerine yazılsın mı?`,
+      'Tüm Kayıt Slotları Dolu',
+      '3 slot da dolu. Yeni kariyeri hangi slotun üzerine kurmak istersin? (Seçsen bile takım seçip başlatana kadar mevcut kaydın silinmez.)',
       [
         { text: 'Vazgeç', style: 'cancel' },
-        { text: `Slot ${activeSlot} Üzerine Yaz`, style: 'destructive', onPress: () => onNewCareer(activeSlot) },
+        { text: 'Slot 1', onPress: () => onNewCareer(1) },
+        { text: 'Slot 2', onPress: () => onNewCareer(2) },
+        { text: 'Slot 3', onPress: () => onNewCareer(3) },
       ],
     );
   };
 
-  const handleDelete = (s: SaveSlot, teamName: string) => {
-    Alert.alert('Kariyeri Sil', `Slot ${s} (${teamName}) kalıcı olarak silinsin mi?`, [
+  const handleSlotMenu = (s: SaveSlot, info: SlotSummary) => {
+    Alert.alert(`Slot ${s} · ${info.teamName}`, `${info.leagueName} · ${info.season}/${String(info.season + 1).slice(-2)}`, [
       { text: 'Vazgeç', style: 'cancel' },
+      { text: 'Kariyeri Yükle', onPress: () => onLoadSlot(s) },
       {
-        text: 'Sil',
+        text: 'Slotu Kalıcı Sil',
         style: 'destructive',
-        onPress: async () => {
-          await onDeleteSlot(s);
-          refresh();
+        onPress: () => {
+          Alert.alert(
+            'Emin misin?',
+            `Slot ${s} (${info.teamName}) kalıcı olarak silinecek ve geri alınamayacak.`,
+            [
+              { text: 'Hayır, Kalsın', style: 'cancel' },
+              {
+                text: 'Evet, Sil',
+                style: 'destructive',
+                onPress: async () => {
+                  await onDeleteSlot(s);
+                  refresh();
+                },
+              },
+            ],
+          );
         },
       },
     ]);
@@ -74,95 +90,131 @@ export function MainMenuScreen({
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Üst Bar: Tema Değiştirici */}
-      <View style={styles.topRow}>
-        <View style={styles.verPill}>
-          <Text style={styles.verTxt}>TAKTİKA · 2026/27</Text>
+      {/* Üst Hero Banner — Hafif Vektör Saha Çizgisi Arka Planı */}
+      <View style={styles.heroCard}>
+        <Svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 360 220"
+          preserveAspectRatio="xMidYMid slice"
+          style={styles.heroPitchBg}
+          pointerEvents="none"
+        >
+          <Rect x="14" y="14" width="332" height="192" rx="8" fill="none" stroke={colors.accent} strokeOpacity={0.1} strokeWidth={1.2} />
+          <Line x1="180" y1="14" x2="180" y2="206" stroke={colors.accent} strokeOpacity={0.1} strokeWidth={1.2} />
+          <Circle cx="180" cy="110" r="38" fill="none" stroke={colors.accent} strokeOpacity={0.11} strokeWidth={1.2} />
+          <Circle cx="180" cy="110" r="3" fill={colors.accent} fillOpacity={0.16} />
+          <Rect x="14" y="64" width="46" height="92" fill="none" stroke={colors.accent} strokeOpacity={0.09} strokeWidth={1.2} />
+          <Rect x="300" y="64" width="46" height="92" fill="none" stroke={colors.accent} strokeOpacity={0.09} strokeWidth={1.2} />
+        </Svg>
+
+        <View style={styles.heroTopBar}>
+          <View style={styles.seasonBadge}>
+            <View style={styles.liveDot} />
+            <Text style={styles.seasonBadgeTxt}>SEZON 2026/27</Text>
+          </View>
+          <Pressable onPress={onToggleTheme} style={styles.themeBtn} hitSlop={8}>
+            <ThemeIcon color={colors.text} dark={themeMode === 'dark'} size={15} />
+            <Text style={styles.themeTxt}>{themeMode === 'dark' ? 'Açık' : 'Koyu'}</Text>
+          </Pressable>
         </View>
-        <Pressable onPress={onToggleTheme} style={styles.themeBtn}>
-          <Text style={styles.themeTxt}>{themeMode === 'dark' ? '☀️ Aydınlık' : '🌙 Koyu'}</Text>
-        </Pressable>
+
+        <View style={styles.heroCenter}>
+          <View style={styles.logoFrame}>
+            <Image source={APP_ICON} style={styles.logoImg} resizeMode="cover" />
+          </View>
+          <Text style={styles.title}>TAKTİKA</Text>
+          <Text style={styles.subtitle}>FOOTBALL MANAGEMENT · 12 LİG · 324 KULÜP</Text>
+        </View>
       </View>
 
-      {/* Logo & Başlık */}
-      <View style={styles.hero}>
-        <View style={styles.logoFrame}>
-          <Image source={APP_ICON} style={styles.logoImg} resizeMode="cover" />
-        </View>
-        <Text style={styles.title}>TAKTİKA</Text>
-        <Text style={styles.subtitle}>Mobil Futbol Menajerlik · 12 Lig · 324 Kulüp</Text>
-      </View>
-
-      {/* Ana Aksiyonlar */}
-      <View style={{ gap: space.sm }}>
-        {hasActiveGame && activeMeta && (
-          <Card style={styles.continueCard}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={styles.kicker}>SON OYNANAN KARİYER · SLOT {activeSlot}</Text>
-              <Text style={styles.seasonTag}>
-                {activeMeta.season}/{String(activeMeta.season + 1).slice(-2)} · {activeMeta.week}. Hf
+      {/* Aktif Kariyer Devam Kartı */}
+      {hasActiveGame && activeMeta && (
+        <View style={styles.continueCard}>
+          <View style={styles.continueStripe} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <View style={styles.continueTop}>
+              <Text style={styles.kicker}>AKTİF KARİYER · SLOT {activeSlot}</Text>
+              <Text style={styles.weekPill}>
+                {activeMeta.season}/{String(activeMeta.season + 1).slice(-2)} · {activeMeta.week}. HAFTA
               </Text>
             </View>
-            <Text style={styles.activeTeam}>{activeMeta.teamName}</Text>
-            <Text style={styles.activeLeague}>{activeMeta.leagueName}</Text>
-            <View style={{ marginTop: space.xs }}>
-              <Button title="▶ Kariyere Devam Et" onPress={onContinue} />
-            </View>
-          </Card>
-        )}
+            <Text style={styles.activeTeam} numberOfLines={1}>{activeMeta.teamName}</Text>
+            <Text style={styles.activeLeague} numberOfLines={1}>{activeMeta.leagueName}</Text>
+            <Pressable onPress={onContinue} style={styles.primaryCta}>
+              <PlayIcon color="#06120B" size={14} />
+              <Text style={styles.primaryCtaTxt}>KARİYERE DEVAM ET</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
 
-        <Button
-          title={hasActiveGame ? `🆕 Yeni Kariyer Başlat (Slot ${firstEmptySlot})` : '🆕 Yeni Kariyer Başlat'}
-          variant={hasActiveGame ? 'ghost' : 'primary'}
-          onPress={handleNewPress}
-        />
-      </View>
+      {/* Yeni Kariyer Butonu */}
+      <Pressable
+        onPress={handleNewPress}
+        style={[styles.newCareerBtn, !hasActiveGame && styles.primaryCta]}
+      >
+        <PlusIcon color={hasActiveGame ? colors.text : '#06120B'} size={16} />
+        <Text style={[styles.newCareerTxt, !hasActiveGame && styles.primaryCtaTxt]}>
+          {firstEmptySlot ? `YENİ KARİYER BAŞLAT (SLOT ${firstEmptySlot})` : 'YENİ KARİYER BAŞLAT'}
+        </Text>
+      </Pressable>
 
-      {/* Kayıtlı Kariyerler (3 Slot) */}
-      <View style={{ gap: space.sm, marginTop: space.sm }}>
-        <Text style={styles.sectionLbl}>💾 KAYITLI KARİYERLER</Text>
+      {/* Kayıtlı Kariyer Slotları */}
+      <View style={{ gap: 8, marginTop: 4 }}>
+        <View style={styles.secHead}>
+          <Text style={styles.sectionLbl}>KAYIT SLOTLARI</Text>
+          <Text style={styles.secHint}>Güvenli Yerel Kayıt</Text>
+        </View>
         {([1, 2, 3] as SaveSlot[]).map((s) => {
           const info = slots[s - 1];
           const isCur = s === activeSlot && hasActiveGame;
           return (
-            <View key={s} style={[styles.slotRow, isCur && styles.slotRowActive]}>
-              <View style={styles.slotBadge}>
-                <Text style={[styles.slotNum, isCur && { color: colors.accent }]}>{s}</Text>
+            <Pressable
+              key={s}
+              onPress={() => (info ? onLoadSlot(s) : onNewCareer(s))}
+              style={[styles.slotRow, isCur && styles.slotRowActive]}
+            >
+              <View style={[styles.slotBadge, isCur && styles.slotBadgeActive]}>
+                <Text style={[styles.slotNum, isCur && { color: '#06120B' }]}>0{s}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 {info ? (
                   <>
-                    <Text style={styles.slotTeam} numberOfLines={1}>
-                      {info.teamName}
-                    </Text>
+                    <Text style={styles.slotTeam} numberOfLines={1}>{info.teamName}</Text>
                     <Text style={styles.slotMeta} numberOfLines={1}>
                       {info.leagueName} · {info.season}/{String(info.season + 1).slice(-2)} · {info.week}. Hafta
                     </Text>
                   </>
                 ) : (
-                  <Text style={styles.slotEmpty}>Boş Kayıt Slotu</Text>
+                  <Text style={styles.slotEmpty}>Boş Slot — Yeni Kariyer Başlat</Text>
                 )}
               </View>
               {info ? (
-                <View style={{ flexDirection: 'row', gap: 6 }}>
-                  <Pressable onPress={() => onLoadSlot(s)} style={styles.loadBtn}>
-                    <Text style={styles.loadTxt}>Yükle</Text>
-                  </Pressable>
-                  <Pressable onPress={() => handleDelete(s, info.teamName)} style={styles.delBtn}>
-                    <Text style={styles.delTxt}>Sil</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={styles.loadTag}>
+                    <Text style={styles.loadTagTxt}>{isCur ? 'Aktif' : 'Yükle'}</Text>
+                  </View>
+                  <Pressable
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      handleSlotMenu(s, info);
+                    }}
+                    style={styles.moreBtn}
+                    hitSlop={8}
+                  >
+                    <MoreDotsIcon color={colors.muted} size={16} />
                   </Pressable>
                 </View>
               ) : (
-                <Pressable onPress={() => onNewCareer(s)} style={styles.newSlotBtn}>
-                  <Text style={styles.newSlotTxt}>Başlat</Text>
-                </Pressable>
+                <Text style={styles.emptyArrow}>+</Text>
               )}
-            </View>
+            </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.footer}>2D Fizik Maç Motoru · 36 Takımlı Avrupa Kupaları · 12 Oynanabilir Lig</Text>
+      <Text style={styles.footer}>2D FİZİK MAÇ MOTORU · UEFA 36 TAKIM FORMATI · IFAB KURALLARI</Text>
     </ScrollView>
   );
 }
@@ -173,40 +225,63 @@ const styles = makeStyles(() => ({
     padding: space.lg,
     paddingTop: space.md,
     paddingBottom: 36,
-    gap: space.md,
+    gap: 14,
   },
-  topRow: {
+  heroCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    padding: space.md,
+    paddingBottom: 22,
+  },
+  heroPitchBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  heroTopBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  verPill: {
+  seasonBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 99,
-    backgroundColor: colors.surface,
+    borderRadius: 6,
+    backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  verTxt: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
+  seasonBadgeTxt: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
   themeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 99,
-    backgroundColor: colors.surface,
+    borderRadius: 6,
+    backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
   },
   themeTxt: { color: colors.text, fontSize: 11, fontWeight: '700' },
-  hero: {
+  heroCenter: {
     alignItems: 'center',
-    paddingVertical: space.md,
-    gap: 8,
+    marginTop: 18,
+    gap: 6,
   },
   logoFrame: {
-    width: 104,
-    height: 104,
-    borderRadius: 26,
+    width: 88,
+    height: 88,
+    borderRadius: 22,
     overflow: 'hidden',
     borderWidth: 2,
     borderColor: colors.accent,
@@ -215,34 +290,95 @@ const styles = makeStyles(() => ({
   logoImg: { width: '100%', height: '100%' },
   title: {
     color: colors.text,
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: '900',
-    letterSpacing: 3,
-    marginTop: 4,
+    letterSpacing: 4.5,
+    marginTop: 6,
   },
   subtitle: {
     color: colors.muted,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.4,
   },
   continueCard: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
     borderColor: colors.accentDim,
-    gap: 4,
+    overflow: 'hidden',
+    padding: 14,
+    paddingLeft: 18,
   },
-  kicker: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  seasonTag: { color: colors.muted, fontSize: 11, fontWeight: '700' },
+  continueStripe: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+    backgroundColor: colors.accent,
+  },
+  continueTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  kicker: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
+  weekPill: { color: colors.muted, fontSize: 10.5, fontWeight: '700' },
   activeTeam: { color: colors.text, fontSize: 20, fontWeight: '900', marginTop: 2 },
-  activeLeague: { color: colors.muted, fontSize: 12, marginBottom: 4 },
+  activeLeague: { color: colors.muted, fontSize: 12, marginBottom: 8 },
+  primaryCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.accent,
+    borderRadius: radius.md,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+  },
+  primaryCtaTxt: {
+    color: '#06120B',
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+  },
+  newCareerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+  },
+  newCareerTxt: {
+    color: colors.text,
+    fontSize: 12.5,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+  },
+  secHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 2,
+  },
   sectionLbl: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '800',
-    letterSpacing: 1,
+    letterSpacing: 1.3,
   },
+  secHint: { color: colors.faint, fontSize: 10.5, fontWeight: '600' },
   slotRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -254,8 +390,8 @@ const styles = makeStyles(() => ({
     backgroundColor: colors.accentBg,
   },
   slotBadge: {
-    width: 30,
-    height: 30,
+    width: 34,
+    height: 34,
     borderRadius: 8,
     backgroundColor: colors.bg,
     borderWidth: 1,
@@ -263,39 +399,40 @@ const styles = makeStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  slotNum: { color: colors.text, fontSize: 13, fontWeight: '900' },
+  slotBadgeActive: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
+  },
+  slotNum: { color: colors.muted, fontSize: 12, fontWeight: '900', letterSpacing: 0.5 },
   slotTeam: { color: colors.text, fontSize: 14, fontWeight: '800' },
   slotMeta: { color: colors.muted, fontSize: 11, marginTop: 1 },
-  slotEmpty: { color: colors.faint, fontSize: 13, fontStyle: 'italic' },
-  loadBtn: {
-    backgroundColor: colors.accent,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: radius.sm,
-  },
-  loadTxt: { color: '#06120B', fontSize: 11.5, fontWeight: '800' },
-  delBtn: {
+  slotEmpty: { color: colors.faint, fontSize: 12.5, fontWeight: '600' },
+  loadTag: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 9,
-    paddingVertical: 7,
-    borderRadius: radius.sm,
   },
-  delTxt: { color: colors.red, fontSize: 11.5, fontWeight: '700' },
-  newSlotBtn: {
+  loadTagTxt: { color: colors.text, fontSize: 11, fontWeight: '800' },
+  moreBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.bg,
     borderWidth: 1,
-    borderColor: colors.accentDim,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: radius.sm,
+    borderColor: colors.border,
   },
-  newSlotTxt: { color: colors.accent, fontSize: 11.5, fontWeight: '800' },
+  emptyArrow: { color: colors.accent, fontSize: 18, fontWeight: '700', paddingHorizontal: 6 },
   footer: {
     color: colors.faint,
-    fontSize: 10.5,
+    fontSize: 9.5,
+    fontWeight: '700',
+    letterSpacing: 1.1,
     textAlign: 'center',
-    marginTop: space.md,
+    marginTop: 8,
   },
 }));

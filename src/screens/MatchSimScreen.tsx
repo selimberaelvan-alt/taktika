@@ -613,6 +613,21 @@ export function MatchSimScreen({
         ) : (
           <Button title="Maç Sonu Raporu" onPress={() => onFinish(finishLive(live))} />
         )
+      ) : (isHalfTime(live) || isExtraTimeHalfTime(live)) && paused ? (
+        <View style={{ gap: 6 }}>
+          <Button
+            title={isHalfTime(live) ? '▶ 2. Yarıyı Başlat' : '▶ 2. Uzatmayı Başlat'}
+            onPress={() => setPaused(false)}
+          />
+          <Pressable
+            onPress={handleSkip}
+            style={{ alignItems: 'center', paddingVertical: 6 }}
+          >
+            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700' }}>
+              Sonuna Atla
+            </Text>
+          </Pressable>
+        </View>
       ) : (
         <Button title="Sonuna Atla" variant="ghost" onPress={handleSkip} />
       )}

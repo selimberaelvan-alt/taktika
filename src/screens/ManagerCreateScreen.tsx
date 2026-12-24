@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DEFAULT_AVATAR, ManagerAvatar } from '../components/ManagerAvatar';
+import { BackIcon } from '../components/NavIcons';
 import { Button, Card, SectionTitle } from '../components/ui';
 import { LEAGUES } from '../data/teams';
 import { LeagueId, ManagerAvatarConfig, ManagerProfile } from '../game/types';
@@ -32,9 +33,9 @@ const OUTFITS: { id: ManagerAvatarConfig['outfit']; label: string }[] = [
 ];
 
 const STYLES: { id: ManagerProfile['style']; title: string; desc: string }[] = [
-  { id: 'tactician', title: '🧠 Taktik Deha', desc: 'Yönetim güveni +5 ile başlar' },
-  { id: 'motivator', title: '🔥 Ateşli Lider', desc: 'Takım morali +6 ile başlar' },
-  { id: 'scout', title: '🔭 Genç Avcısı', desc: 'Akademi Sv. 2 ile başlar' },
+  { id: 'tactician', title: 'Taktik Deha', desc: 'Yönetim güveni +5 ile başlar' },
+  { id: 'motivator', title: 'Ateşli Lider', desc: 'Takım morali +6 ile başlar' },
+  { id: 'scout', title: 'Genç Avcısı', desc: 'Akademi Sv. 2 ile başlar' },
 ];
 
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
@@ -43,11 +44,13 @@ export function ManagerCreateScreen({
   initial,
   themeMode = 'dark',
   onToggleTheme,
+  onBack,
   onNext,
 }: {
   initial?: ManagerProfile | null;
   themeMode?: ThemeMode;
   onToggleTheme?: () => void;
+  onBack?: () => void;
   onNext: (profile: ManagerProfile) => void;
 }) {
   const [name, setName] = useState(initial?.name ?? '');
@@ -82,7 +85,29 @@ export function ManagerCreateScreen({
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 32 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={styles.kicker}>TAKTİKA · 1 / 2</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            {onBack && (
+              <Pressable
+                onPress={onBack}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                  paddingHorizontal: 9,
+                  paddingVertical: 5,
+                  borderRadius: 6,
+                  backgroundColor: colors.surface,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                }}
+                hitSlop={8}
+              >
+                <BackIcon color={colors.text} size={14} />
+                <Text style={{ color: colors.text, fontSize: 11, fontWeight: '700' }}>Ana Menü</Text>
+              </Pressable>
+            )}
+            <Text style={styles.kicker}>TAKTİKA · 1 / 2</Text>
+          </View>
           {onToggleTheme && (
             <Pressable onPress={onToggleTheme} style={styles.themeBtn}>
               <Text style={styles.themeTxt}>
