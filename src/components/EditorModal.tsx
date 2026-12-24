@@ -115,7 +115,13 @@ export function EditorModal({
       });
       if (res.canceled || !res.assets?.length) return;
       const asset = res.assets[0];
-      const raw = await new File(asset.uri).text();
+      let raw = '';
+      try {
+        const resp = await fetch(asset.uri);
+        raw = await resp.text();
+      } catch {
+        raw = await new File(asset.uri).text();
+      }
       const pack = parseNamePack(raw);
       const { teamsUpdated, playersUpdated } = onImportNamePack(pack);
       Alert.alert(
