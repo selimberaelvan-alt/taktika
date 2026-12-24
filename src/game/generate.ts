@@ -1,4 +1,5 @@
 import { namePoolFor } from '../data/names';
+import { SQUAD_TEMPLATES } from '../data/squadTemplates';
 import { LEAGUES, TEAMS } from '../data/teams';
 import { generateAcademyIntake } from './academy';
 import { calcBoardTarget, evaluateSeason } from './career';
@@ -51,7 +52,10 @@ export function generatePlayers(team: Team): Player[] {
         ]
       : SQUAD_TEMPLATE;
 
+  const clubPreset = SQUAD_TEMPLATES[team.id];
+
   for (const [pos, count] of template) {
+    const posPreset = clubPreset?.[pos];
     for (let i = 0; i < count; i++) {
       const isForeign = Math.random() < foreignRate;
       const nationality: LeagueId = isForeign ? pick(otherLeagues) : team.leagueId;
@@ -61,18 +65,27 @@ export function generatePlayers(team: Team): Player[] {
         name = `${pick(pool.first)} ${pick(pool.last)}`;
       } while (used.has(name));
       used.add(name);
-      const starterBias = i < Math.ceil(count * 0.6) ? 1.8 : -3.5;
-      let raw = gauss(team.baseStrength + starterBias - 0.8, 3.4);
-      if (raw > 84) raw = 84 + (raw - 84) * 0.72;
-      const rating = Math.round(clamp(raw, 48, 92));
-      const age = randInt(18, 34);
-      const maxPot = rating >= 86 ? 92 : rating >= 82 && Math.random() < 0.15 ? 91 : rating >= 76 ? 88 : 84;
-      const potential =
-        age <= 22
-          ? clamp(rating + randInt(3, 11), rating, maxPot)
-          : age <= 25
-            ? clamp(rating + randInt(1, 4), rating, maxPot)
-            : rating;
+
+      let rating: number;
+      let age: number;
+      let potential: number;
+
+      if (posPreset && i < posPreset.length) {
+        [rating, age, potential] = posPreset[i];
+      } else {
+        const starterBias = i < Math.ceil(count * 0.6) ? 1.8 : -3.5;
+        let raw = gauss(team.baseStrength + starterBias - 0.8, 3.4);
+        if (raw > 84) raw = 84 + (raw - 84) * 0.72;
+        rating = Math.round(clamp(raw, 48, 92));
+        age = randInt(18, 34);
+        const maxPot = rating >= 86 ? 92 : rating >= 82 && Math.random() < 0.15 ? 91 : rating >= 76 ? 88 : 84;
+        potential =
+          age <= 22
+            ? clamp(rating + randInt(3, 11), rating, maxPot)
+            : age <= 25
+              ? clamp(rating + randInt(1, 4), rating, maxPot)
+              : rating;
+      }
       const contractYears = randInt(1, 4);
       // İspanya'da yasal zorunluluk (çoğu oyuncu), diğer liglerde sadece nadir yıldızlarda serbest kalma maddesi bulunur
       const hasClause =
