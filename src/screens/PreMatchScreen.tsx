@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AlertIcon, BackIcon, ClipboardIcon, NewspaperIcon } from '../components/NavIcons';
 import { TeamBadge } from '../components/TeamBadge';
 import { Button, Card } from '../components/ui';
 import { aiFormation } from '../game/lineup';
@@ -74,53 +75,72 @@ export function PreMatchScreen({
       <View style={styles.header}>
         <View>
           <Text style={styles.kicker}>MAÇ GÜNÜ · {title.toUpperCase()}</Text>
-          <Text style={styles.stepTitle}>
-            {step === 'press' ? '1 / 2 · Basın Toplantısı' : '2 / 2 · Soyunma Odası'}
-          </Text>
+          <View style={styles.stepPills}>
+            <View style={[styles.stepDot, step === 'press' && styles.stepDotActive]}>
+              <Text style={[styles.stepDotTxt, step === 'press' && { color: colors.onAccent }]}>1 · Basın</Text>
+            </View>
+            <View style={[styles.stepDot, step === 'talk' && styles.stepDotActive]}>
+              <Text style={[styles.stepDotTxt, step === 'talk' && { color: colors.onAccent }]}>2 · Soyunma Odası</Text>
+            </View>
+          </View>
         </View>
         <Pressable onPress={onCancel} style={styles.closeBtn}>
+          <BackIcon size={14} color={colors.text} />
           <Text style={styles.closeTxt}>Geri</Text>
         </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: 30 }}>
         {/* Maç Özeti + Önem Rozeti */}
-        <Card style={{ gap: space.sm }}>
+        <Card style={{ gap: space.sm, overflow: 'hidden', paddingTop: space.md }}>
+          <View style={styles.teamStripe}>
+            <View style={{ flex: 1, backgroundColor: home.primary }} />
+            <View style={{ flex: 1, backgroundColor: away.primary }} />
+          </View>
           <View style={styles.badgePill}>
-            <Text style={styles.badgeTxt}>{pressQ.importanceBadge}</Text>
+            <Text style={styles.badgeTxt}>{pressQ.importanceBadge.replace(/^[^\p{L}\p{N}]+/u, '')}</Text>
           </View>
           <View style={styles.matchRow}>
             <View style={styles.side}>
-              <TeamBadge team={home} size={40} />
+              <TeamBadge team={home} size={44} />
               <Text style={styles.teamName} numberOfLines={2}>{home.name}</Text>
             </View>
-            <Text style={styles.vs}>vs</Text>
+            <Text style={styles.vs}>VS</Text>
             <View style={styles.side}>
-              <TeamBadge team={away} size={40} />
+              <TeamBadge team={away} size={44} />
               <Text style={styles.teamName} numberOfLines={2}>{away.name}</Text>
             </View>
           </View>
           {/* Maç Öncesi Rakip Raporu & Kafa Kafaya (H2H) */}
           <View style={styles.scoutBox}>
-            <Text style={styles.scoutLine}>
-              📋 Rakip: <Text style={{ color: colors.text, fontWeight: '700' }}>{oppForm} · {oppTac}</Text>
-              {'  ·  '}
-              {h2hRec
-                ? `H2H: ${h2hRec.w}G ${h2hRec.d}B ${h2hRec.l}M`
-                : 'H2H: İlk karşılaşma'}
-            </Text>
-            {oppDanger && (
-              <Text style={[styles.scoutLine, { color: colors.yellow }]}>
-                ⚠️ Dikkat: {oppDanger.name} (Güç {oppDanger.rating}
-                {oppDanger.goals > 0 ? ` · ${oppDanger.goals} gol` : ''})
+            <View style={styles.scoutRow}>
+              <ClipboardIcon size={13} color={colors.muted} />
+              <Text style={styles.scoutLine}>
+                Rakip: <Text style={{ color: colors.text, fontWeight: '700' }}>{oppForm} · {oppTac}</Text>
+                {'  ·  '}
+                {h2hRec
+                  ? `H2H ${h2hRec.w}G ${h2hRec.d}B ${h2hRec.l}M`
+                  : 'İlk karşılaşma'}
               </Text>
+            </View>
+            {oppDanger && (
+              <View style={styles.dangerPill}>
+                <AlertIcon size={13} color={colors.yellow} />
+                <Text style={[styles.scoutLine, { color: colors.yellow, fontWeight: '700' }]}>
+                  Dikkat: {oppDanger.name} (Güç {oppDanger.rating}
+                  {oppDanger.goals > 0 ? ` · ${oppDanger.goals} gol` : ''})
+                </Text>
+              </View>
             )}
           </View>
         </Card>
 
         {step === 'press' ? (
           <Card style={{ gap: space.md }}>
-            <Text style={styles.who}>🎙️ {pressQ.journalist}</Text>
+            <View style={styles.whoRow}>
+              <NewspaperIcon size={14} color={colors.accent} />
+              <Text style={styles.who}>{pressQ.journalist}</Text>
+            </View>
             <Text style={styles.question}>“{pressQ.question}”</Text>
             <View style={{ gap: 8 }}>
               {pressQ.options.map((opt) => (
@@ -129,18 +149,19 @@ export function PreMatchScreen({
                 </Pressable>
               ))}
             </View>
-            <Button title="Basın Toplantısını Atla →" variant="ghost" onPress={() => setStep('talk')} />
+            <Button title="Basın Toplantısını Atla" variant="ghost" onPress={() => setStep('talk')} />
           </Card>
         ) : (
           <>
             {chosenPress && (
               <View style={styles.headlineBox}>
-                <Text style={styles.headlineTxt}>📰 {chosenPress.headline}</Text>
+                <NewspaperIcon size={14} color={colors.accent} />
+                <Text style={[styles.headlineTxt, { flex: 1 }]}>{chosenPress.headline}</Text>
               </View>
             )}
 
             <Card style={{ gap: space.md }}>
-              <Text style={styles.who}>🏟️ Soyunma Odası Konuşması</Text>
+              <Text style={styles.who}>SOYUNMA ODASI KONUŞMASI</Text>
               <Text style={styles.sub}>
                 Maç öncesi oyuncularına ne söylemek istersin? Tepkileri rakibin gücüne ve takımın moraline göre değişir.
               </Text>
@@ -176,7 +197,7 @@ export function PreMatchScreen({
             </Card>
 
             <Button
-              title={reaction ? '⚽ Sahaya Çık ve Maçı Başlat' : 'Konuşma Yapmadan Sahaya Çık'}
+              title={reaction ? 'Sahaya Çık ve Maçı Başlat' : 'Konuşma Yapmadan Sahaya Çık'}
               variant={reaction ? 'primary' : 'ghost'}
               onPress={handleKickoff}
             />
@@ -198,9 +219,22 @@ const styles = makeStyles(() => ({
     borderBottomColor: colors.border,
   },
   kicker: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1.4 },
-  stepTitle: { color: colors.text, fontSize: 20, fontWeight: '800', marginTop: 2 },
+  stepPills: { flexDirection: 'row', gap: 6, marginTop: 6 },
+  stepDot: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  stepDotActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  stepDotTxt: { color: colors.muted, fontSize: 11, fontWeight: '800' },
   closeBtn: {
-    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: radius.sm,
     backgroundColor: colors.surface,
@@ -208,6 +242,14 @@ const styles = makeStyles(() => ({
     borderColor: colors.border,
   },
   closeTxt: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  teamStripe: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 3.5,
+    flexDirection: 'row',
+  },
   matchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
   badgePill: {
     alignSelf: 'center',
@@ -220,9 +262,10 @@ const styles = makeStyles(() => ({
   },
   badgeTxt: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   side: { flex: 1, alignItems: 'center', gap: 6 },
-  teamName: { color: colors.text, fontSize: 12, fontWeight: '700', textAlign: 'center' },
-  vs: { color: colors.faint, fontSize: 14, fontWeight: '800', paddingHorizontal: space.sm },
-  who: { color: colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 0.6 },
+  teamName: { color: colors.text, fontSize: 12.5, fontWeight: '800', textAlign: 'center' },
+  vs: { color: colors.faint, fontSize: 13, fontWeight: '900', letterSpacing: 1, paddingHorizontal: space.sm },
+  whoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  who: { color: colors.accent, fontSize: 11.5, fontWeight: '800', letterSpacing: 1 },
   question: { color: colors.text, fontSize: 15, fontWeight: '600', fontStyle: 'italic', lineHeight: 22 },
   sub: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   optBtn: {
@@ -237,6 +280,9 @@ const styles = makeStyles(() => ({
   optTitle: { color: colors.text, fontSize: 14, fontWeight: '800' },
   optSub: { color: colors.muted, fontSize: 11 },
   headlineBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     backgroundColor: colors.accentBg,
     borderWidth: 1,
     borderColor: colors.accentDim,
@@ -256,10 +302,21 @@ const styles = makeStyles(() => ({
   reactQuote: { color: colors.text, fontSize: 12, fontStyle: 'italic' },
   scoutBox: {
     marginTop: 6,
-    paddingTop: 8,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    gap: 3,
+    gap: 6,
+    alignItems: 'center',
   },
-  scoutLine: { color: colors.muted, fontSize: 11, textAlign: 'center' },
+  scoutRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dangerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.warningBg,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.sm,
+  },
+  scoutLine: { color: colors.muted, fontSize: 11.5, textAlign: 'center' },
 }));

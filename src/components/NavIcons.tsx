@@ -153,3 +153,85 @@ export function BackIcon({ color, size = 18, strokeWidth = 2.1 }: IconProps) {
     </Svg>
   );
 }
+
+export function InboxIcon({ color, size = 18, strokeWidth = 1.9 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3" y="5" width="18" height="14" rx="2.5" stroke={color} strokeWidth={strokeWidth} />
+      <Polyline points="3.5 7 12 13 20.5 7" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function ClubIcon({ color, size = 18, strokeWidth = 1.9 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M4 20h16M6 20V9l6-4 6 4v11" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <Rect x="10" y="13" width="4" height="7" stroke={color} strokeWidth={strokeWidth} />
+    </Svg>
+  );
+}
+
+export function TrophyIcon({ color, size = 18, strokeWidth = 1.9 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <Path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 3.5M17 6h2.5A2.5 2.5 0 0 1 17 9.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Path d="M12 14v5M8.5 19h7" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function TacticsIcon({ color, size = 16, strokeWidth = 1.9 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Line x1="4" y1="6" x2="20" y2="6" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Circle cx="9" cy="6" r="2.2" fill={color} />
+      <Line x1="4" y1="12" x2="20" y2="12" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Circle cx="16" cy="12" r="2.2" fill={color} />
+      <Line x1="4" y1="18" x2="20" y2="18" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Circle cx="11" cy="18" r="2.2" fill={color} />
+    </Svg>
+  );
+}
+
+export function ClipboardIcon({ color, size = 16, strokeWidth = 1.9 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="5" y="4" width="14" height="17" rx="2" stroke={color} strokeWidth={strokeWidth} />
+      <Line x1="9" y1="9" x2="15" y2="9" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Line x1="9" y1="13" x2="15" y2="13" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Line x1="9" y1="17" x2="13" y2="17" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function NewspaperIcon({ color, size = 15, strokeWidth = 1.9 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke={color} strokeWidth={strokeWidth} />
+      <Line x1="7" y1="9" x2="17" y2="9" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Line x1="7" y1="13" x2="13" y2="13" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Line x1="7" y1="16.5" x2="15" y2="16.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function AlertIcon({ color, size = 15, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 3.5L21 19.5H3L12 3.5Z" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <Line x1="12" y1="9.5" x2="12" y2="14" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Circle cx="12" cy="17" r="1" fill={color} />
+    </Svg>
+  );
+}
+
+export function PauseIcon({ color, size = 14 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Rect x="6" y="4.5" width="4.5" height="15" rx="1.2" />
+      <Rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2" />
+    </Svg>
+  );
+}

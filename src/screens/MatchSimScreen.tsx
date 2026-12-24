@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ClipboardIcon, PauseIcon, PlayIcon, TacticsIcon } from '../components/NavIcons';
 import { ScoreHeader } from '../components/MatchDetail';
 import { MiniPitchRadar } from '../components/MiniPitchRadar';
 import { PenaltyShootoutModal, ShootoutKicker } from '../components/PenaltyShootoutModal';
@@ -36,10 +37,10 @@ import { colors, radius, space, makeStyles } from '../theme';
 const SPEED_MS = { normal: 185, fast: 75 };
 
 const SHOUTS: { id: MatchShout; label: string }[] = [
-  { id: 'attackAll', label: '🔥 Hücum' },
-  { id: 'wasteTime', label: '⏱️ Zaman Geçir' },
-  { id: 'playHard', label: '💪 Sert Oyna' },
-  { id: 'encourage', label: '👏 Motive Et' },
+  { id: 'attackAll', label: 'Hücum' },
+  { id: 'wasteTime', label: 'Zaman Geçir' },
+  { id: 'playHard', label: 'Sert Oyna' },
+  { id: 'encourage', label: 'Motive Et' },
 ];
 
 /**
@@ -425,7 +426,7 @@ export function MatchSimScreen({
           style={styles.assistPill}
         >
           <Text style={styles.assistTxt} numberOfLines={1}>
-            💡 Asistan: {assistantHint.text} — Değiştir ›
+            Asistan: {assistantHint.text} — Değiştir ›
           </Text>
         </Pressable>
       )}
@@ -433,9 +434,9 @@ export function MatchSimScreen({
       {/* Devre Arası Soyunma Odası Konuşması */}
       {!done && isHalfTime(live) && paused && userSide && (
         <View style={styles.htBox}>
-          <Text style={styles.htKicker}>🏟️ DEVRE ARASI KONUŞMASI</Text>
+          <Text style={styles.htKicker}>DEVRE ARASI KONUŞMASI</Text>
           {htTalkNote ? (
-            <Text style={styles.htReaction}>✅ {htTalkNote}</Text>
+            <Text style={styles.htReaction}>{htTalkNote}</Text>
           ) : (
             <View style={{ gap: 5 }}>
               {getHalftimeTalkOptions(
@@ -473,7 +474,7 @@ export function MatchSimScreen({
                 }}
                 style={[styles.shoutChip, active && styles.shoutActive]}
               >
-                <Text style={[styles.shoutTxt, active && { color: '#06120B' }]} numberOfLines={1}>
+                <Text style={[styles.shoutTxt, active && { color: colors.onAccent }]} numberOfLines={1}>
                   {sh.label}
                 </Text>
               </Pressable>
@@ -487,16 +488,17 @@ export function MatchSimScreen({
         <View style={styles.controls}>
           <Pressable
             onPress={() => setPaused((p) => !p)}
-            style={[styles.ctrlBtn, paused && { borderColor: colors.accent }]}
+            style={[styles.ctrlBtn, { flexDirection: 'row', justifyContent: 'center', gap: 5 }, paused && { borderColor: colors.accent }]}
           >
+            {paused ? <PlayIcon size={11} color={colors.accent} /> : <PauseIcon size={11} color={colors.text} />}
             <Text style={[styles.ctrlTxt, paused && { color: colors.accent }]}>
               {paused
                 ? isHalfTime(live)
-                  ? '▶ 2. Yarı'
+                  ? '2. Yarı'
                   : isExtraTimeHalfTime(live)
-                    ? '▶ 2. Uzt'
-                    : '▶ Devam'
-                : '❚❚ Dur'}
+                    ? '2. Uzt'
+                    : 'Devam'
+                : 'Dur'}
             </Text>
           </Pressable>
           <Pressable
@@ -511,10 +513,11 @@ export function MatchSimScreen({
                 setPaused(true);
                 setTacticOpen(true);
               }}
-              style={styles.ctrlBtn}
+              style={[styles.ctrlBtn, { flexDirection: 'row', justifyContent: 'center', gap: 4 }]}
             >
+              <TacticsIcon size={13} color={colors.text} />
               <Text style={styles.ctrlTxt} numberOfLines={1}>
-                ⚙ {getTactic(userSide.tactic).name.split(' ')[0]}
+                {getTactic(userSide.tactic).name.split(' ')[0]}
               </Text>
             </Pressable>
           )}
@@ -524,9 +527,10 @@ export function MatchSimScreen({
                 setPaused(true);
                 setOppOpen(true);
               }}
-              style={styles.ctrlBtn}
+              style={[styles.ctrlBtn, { flexDirection: 'row', justifyContent: 'center', gap: 4 }]}
             >
-              <Text style={styles.ctrlTxt} numberOfLines={1}>📋 Rakip</Text>
+              <ClipboardIcon size={13} color={colors.text} />
+              <Text style={styles.ctrlTxt} numberOfLines={1}>Rakip</Text>
             </Pressable>
           )}
           {userSide && (
@@ -607,16 +611,16 @@ export function MatchSimScreen({
 
       {done ? (
         canGoExtraTime ? (
-          <Button title="⏱️ Uzatmalara Geç (2×15 Dk · +1 Değişiklik)" onPress={handleStartExtraTime} />
+          <Button title="Uzatmalara Geç (2×15 Dk · +1 Değişiklik)" onPress={handleStartExtraTime} />
         ) : needsShootout ? (
-          <Button title="🎯 Penaltı Serisine Geç" onPress={() => setShootoutOpen(true)} />
+          <Button title="Penaltı Serisine Geç" onPress={() => setShootoutOpen(true)} />
         ) : (
           <Button title="Maç Sonu Raporu" onPress={() => onFinish(finishLive(live))} />
         )
       ) : (isHalfTime(live) || isExtraTimeHalfTime(live)) && paused ? (
         <View style={{ gap: 6 }}>
           <Button
-            title={isHalfTime(live) ? '▶ 2. Yarıyı Başlat' : '▶ 2. Uzatmayı Başlat'}
+            title={isHalfTime(live) ? '2. Yarıyı Başlat' : '2. Uzatmayı Başlat'}
             onPress={() => setPaused(false)}
           />
           <Pressable
@@ -758,7 +762,7 @@ export function MatchSimScreen({
                             active && { backgroundColor: colors.accent, borderColor: colors.accent },
                           ]}
                         >
-                          <Text style={[styles.miniChipTxt, active && { color: '#06120B' }]}>{f}</Text>
+                          <Text style={[styles.miniChipTxt, active && { color: colors.onAccent }]}>{f}</Text>
                         </Pressable>
                       );
                     })}
@@ -781,7 +785,7 @@ export function MatchSimScreen({
                             active && { backgroundColor: colors.accent, borderColor: colors.accent },
                           ]}
                         >
-                          <Text style={[styles.miniChipTxt, active && { color: '#06120B' }]}>{t.name}</Text>
+                          <Text style={[styles.miniChipTxt, active && { color: colors.onAccent }]}>{t.name}</Text>
                         </Pressable>
                       );
                     })}
@@ -1091,7 +1095,7 @@ function LiveSettingRow({
                 active && { backgroundColor: colors.accent, borderColor: colors.accent },
               ]}
             >
-              <Text style={[styles.liveSetTxt, active && { color: '#06120B' }]}>{text}</Text>
+              <Text style={[styles.liveSetTxt, active && { color: colors.onAccent }]}>{text}</Text>
             </Pressable>
           );
         })}
@@ -1167,7 +1171,7 @@ const styles = makeStyles(() => ({
   feedText: { color: colors.text, fontSize: 13, flex: 1 },
   empty: { color: colors.faint, fontSize: 13, textAlign: 'center', marginTop: space.xl },
   modalRoot: { flex: 1, backgroundColor: colors.bg },
-  tacticOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'flex-end' },
+  tacticOverlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   tacticSheet: {
     backgroundColor: colors.bg,
     borderTopLeftRadius: radius.lg,
@@ -1194,14 +1198,14 @@ const styles = makeStyles(() => ({
   },
   closeTxt: { color: colors.text, fontSize: 13, fontWeight: '700' },
   injBanner: {
-    backgroundColor: 'rgba(255, 159, 67, 0.14)',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
-    borderColor: '#FF9F43',
+    borderColor: colors.yellow,
     borderRadius: radius.md,
     padding: space.md,
     marginBottom: space.md,
   },
-  injBannerTxt: { color: '#FF9F43', fontSize: 13, fontWeight: '700' },
+  injBannerTxt: { color: colors.yellow, fontSize: 13, fontWeight: '700' },
   stepRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.sm },
   stepTitle: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: space.sm },
   pickRow: {
@@ -1291,7 +1295,7 @@ const styles = makeStyles(() => ({
   htBtnTxt: { color: colors.text, fontSize: 11.5, fontWeight: '700' },
   assistPill: {
     marginTop: 6,
-    backgroundColor: 'rgba(245, 197, 24, 0.12)',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
     borderColor: colors.yellow,
     borderRadius: radius.sm,

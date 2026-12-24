@@ -46,7 +46,7 @@ export function InboxModal({
               const active = filter === k;
               return (
                 <Pressable key={k} onPress={() => setFilter(k)} style={[styles.chip, active && styles.chipActive]}>
-                  <Text style={[styles.chipTxt, active && { color: '#06120B' }]}>{lbl}</Text>
+                  <Text style={[styles.chipTxt, active && { color: colors.onAccent }]}>{lbl}</Text>
                 </Pressable>
               );
             })}

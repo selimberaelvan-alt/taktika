@@ -172,7 +172,7 @@ export function ManagerCreateScreen({
                     onPress={() => setNationality(l.id)}
                     style={[styles.chip, active && styles.chipActive]}
                   >
-                    <Text style={[styles.chipTxt, active && { color: '#06120B' }]}>{l.short}</Text>
+                    <Text style={[styles.chipTxt, active && { color: colors.onAccent }]}>{l.short}</Text>
                   </Pressable>
                 );
               })}
@@ -207,7 +207,7 @@ export function ManagerCreateScreen({
                     onPress={() => setAvatar((a) => ({ ...a, hairStyle: h.id }))}
                     style={[styles.chip, active && styles.chipActive]}
                   >
-                    <Text style={[styles.chipTxt, active && { color: '#06120B' }]}>{h.label}</Text>
+                    <Text style={[styles.chipTxt, active && { color: colors.onAccent }]}>{h.label}</Text>
                   </Pressable>
                 );
               })}
@@ -238,7 +238,7 @@ export function ManagerCreateScreen({
                     onPress={() => setAvatar((a) => ({ ...a, beard: b.id }))}
                     style={[styles.chip, active && styles.chipActive]}
                   >
-                    <Text style={[styles.chipTxt, active && { color: '#06120B' }]}>{b.label}</Text>
+                    <Text style={[styles.chipTxt, active && { color: colors.onAccent }]}>{b.label}</Text>
                   </Pressable>
                 );
               })}
@@ -251,7 +251,7 @@ export function ManagerCreateScreen({
               onPress={() => setAvatar((a) => ({ ...a, glasses: !a.glasses }))}
               style={[styles.chip, { flex: 0, paddingHorizontal: 16 }, avatar.glasses && styles.chipActive]}
             >
-              <Text style={[styles.chipTxt, avatar.glasses && { color: '#06120B' }]}>
+              <Text style={[styles.chipTxt, avatar.glasses && { color: colors.onAccent }]}>
                 {avatar.glasses ? 'Takılı' : 'Yok'}
               </Text>
             </Pressable>
@@ -268,7 +268,7 @@ export function ManagerCreateScreen({
                     onPress={() => setAvatar((a) => ({ ...a, outfit: o.id }))}
                     style={[styles.chip, active && styles.chipActive]}
                   >
-                    <Text style={[styles.chipTxt, active && { color: '#06120B' }]}>{o.label}</Text>
+                    <Text style={[styles.chipTxt, active && { color: colors.onAccent }]}>{o.label}</Text>
                   </Pressable>
                 );
               })}

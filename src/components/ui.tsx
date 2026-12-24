@@ -1,13 +1,18 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { colors, radius, space, makeStyles } from '../theme';
+import { Pressable, Text, View, ViewStyle } from 'react-native';
+import { cardShadow, colors, makeStyles, radius, space } from '../theme';
 
 export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
 export function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.section}>{children}</Text>;
+  return (
+    <View style={styles.sectionWrap}>
+      <View style={styles.sectionBar} />
+      <Text style={styles.section}>{children}</Text>
+    </View>
+  );
 }
 
 export function Button({
@@ -28,10 +33,15 @@ export function Button({
       style={({ pressed }) => [
         styles.btn,
         variant === 'primary' ? styles.btnPrimary : styles.btnGhost,
-        (pressed || disabled) && { opacity: 0.6 },
+        (pressed || disabled) && { opacity: 0.65 },
       ]}
     >
-      <Text style={[styles.btnText, variant === 'primary' ? { color: '#06120B' } : { color: colors.text }]}>
+      <Text
+        style={[
+          styles.btnText,
+          variant === 'primary' ? { color: colors.onAccent } : { color: colors.text },
+        ]}
+      >
         {title}
       </Text>
     </Pressable>
@@ -62,23 +72,43 @@ const styles = makeStyles(() => ({
     borderWidth: 1,
     borderColor: colors.border,
     padding: space.lg,
+    ...cardShadow(),
   },
-  section: {
-    color: colors.muted,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+  sectionWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     marginBottom: space.sm,
     marginTop: space.lg,
   },
+  sectionBar: {
+    width: 3,
+    height: 13,
+    borderRadius: 2,
+    backgroundColor: colors.accent,
+  },
+  section: {
+    color: colors.muted,
+    fontSize: 11.5,
+    fontWeight: '800',
+    letterSpacing: 1.3,
+    textTransform: 'uppercase',
+  },
   btn: {
-    paddingVertical: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
     borderRadius: radius.md,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  btnPrimary: { backgroundColor: colors.accent },
-  btnGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
-  btnText: { fontSize: 16, fontWeight: '700' },
+  btnPrimary: {
+    backgroundColor: colors.accent,
+  },
+  btnGhost: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  btnText: { fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
   cardIcon: { width: 9, height: 12, borderRadius: 2 },
 }));

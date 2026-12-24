@@ -53,7 +53,7 @@ export function EuropeView({
               onPress={() => setCupId(c.id)}
               style={[styles.chip, active && styles.chipActive]}
             >
-              <Text style={[styles.chipTxt, active && { color: '#06120B' }]}>
+              <Text style={[styles.chipTxt, active && { color: colors.onAccent }]}>
                 {c.id === 'ucl' ? '🥇 Altın' : c.id === 'uel' ? '🥈 Gümüş' : '🥉 Bronz'}
               </Text>
             </Pressable>
@@ -75,7 +75,7 @@ export function EuropeView({
             onPress={() => setViewMode('table')}
             style={[styles.modeBtn, viewMode === 'table' && styles.modeActive]}
           >
-            <Text style={[styles.modeTxt, viewMode === 'table' && { color: '#06120B' }]}>
+            <Text style={[styles.modeTxt, viewMode === 'table' && { color: colors.onAccent }]}>
               Lig Tablosu ({euroTable.length})
             </Text>
           </Pressable>
@@ -83,7 +83,7 @@ export function EuropeView({
             onPress={() => setViewMode('matches')}
             style={[styles.modeBtn, viewMode === 'matches' && styles.modeActive]}
           >
-            <Text style={[styles.modeTxt, viewMode === 'matches' && { color: '#06120B' }]}>
+            <Text style={[styles.modeTxt, viewMode === 'matches' && { color: colors.onAccent }]}>
               Maçlar & Turlar
             </Text>
           </Pressable>

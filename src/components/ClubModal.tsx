@@ -111,7 +111,7 @@ export function ClubModal({
                   onPress={() => setTab(t.id)}
                   style={[styles.topTabBtn, active && styles.topTabActive]}
                 >
-                  <Text style={[styles.topTabTxt, active && { color: '#06120B' }]}>{t.label}</Text>
+                  <Text style={[styles.topTabTxt, active && { color: colors.onAccent }]}>{t.label}</Text>
                 </Pressable>
               );
             })}
@@ -317,7 +317,7 @@ export function ClubModal({
                           onPress={() => setSpSlot(sl.key)}
                           style={[styles.topTabBtn, active && styles.topTabActive]}
                         >
-                          <Text style={[styles.topTabTxt, active && { color: '#06120B' }]}>
+                          <Text style={[styles.topTabTxt, active && { color: colors.onAccent }]}>
                             {sl.icon} {sl.label} {signed ? '✓' : ''}
                           </Text>
                         </Pressable>
@@ -454,7 +454,7 @@ const styles = makeStyles(() => ({
   barSeg: { flex: 1, height: 4, borderRadius: 2 },
   trustTrack: { height: 7, backgroundColor: colors.border, borderRadius: 4, overflow: 'hidden' },
   warnBox: {
-    backgroundColor: '#241416',
+    backgroundColor: colors.dangerBg,
     borderWidth: 1,
     borderColor: colors.red,
     borderRadius: radius.sm,

@@ -270,7 +270,7 @@ export function NegotiationModal({
                   onPress={() => setDealTab('buy')}
                   style={[styles.dealTabBtn, dealTab === 'buy' && styles.dealTabActive]}
                 >
-                  <Text style={[styles.dealTabTxt, dealTab === 'buy' && { color: '#06120B' }]}>
+                  <Text style={[styles.dealTabTxt, dealTab === 'buy' && { color: colors.onAccent }]}>
                     💰 Satın Alma
                   </Text>
                 </Pressable>
@@ -278,7 +278,7 @@ export function NegotiationModal({
                   onPress={() => setDealTab('loan')}
                   style={[styles.dealTabBtn, dealTab === 'loan' && styles.dealTabActive]}
                 >
-                  <Text style={[styles.dealTabTxt, dealTab === 'loan' && { color: '#06120B' }]}>
+                  <Text style={[styles.dealTabTxt, dealTab === 'loan' && { color: colors.onAccent }]}>
                     🤝 Kiralama (1 Sezon)
                   </Text>
                 </Pressable>
@@ -429,7 +429,7 @@ export function NegotiationModal({
                           loanWagePct === pct && { backgroundColor: colors.accent, borderColor: colors.accent },
                         ]}
                       >
-                        <Text style={[styles.presetTxt, loanWagePct === pct && { color: '#06120B' }]}>%{pct}</Text>
+                        <Text style={[styles.presetTxt, loanWagePct === pct && { color: colors.onAccent }]}>%{pct}</Text>
                       </Pressable>
                     ))}
                   </View>
@@ -489,7 +489,7 @@ export function NegotiationModal({
                           loanOptMode === k && { backgroundColor: colors.accent, borderColor: colors.accent },
                         ]}
                       >
-                        <Text style={[styles.presetTxt, loanOptMode === k && { color: '#06120B' }]}>{lbl}</Text>
+                        <Text style={[styles.presetTxt, loanOptMode === k && { color: colors.onAccent }]}>{lbl}</Text>
                       </Pressable>
                     ))}
                   </View>
@@ -552,7 +552,7 @@ export function NegotiationModal({
                       onPress={() => setContractYears(y)}
                       style={[styles.preset, contractYears === y && { backgroundColor: colors.accent, borderColor: colors.accent }]}
                     >
-                      <Text style={[styles.presetTxt, contractYears === y && { color: '#06120B' }]}>{y} Yıl</Text>
+                      <Text style={[styles.presetTxt, contractYears === y && { color: colors.onAccent }]}>{y} Yıl</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -562,7 +562,7 @@ export function NegotiationModal({
                     onPress={() => setIncludeClause(false)}
                     style={[styles.preset, !includeClause && { backgroundColor: colors.accent, borderColor: colors.accent }]}
                   >
-                    <Text style={[styles.presetTxt, !includeClause && { color: '#06120B' }]}>
+                    <Text style={[styles.presetTxt, !includeClause && { color: colors.onAccent }]}>
                       {wantsClause ? '🚫 Serbest Kalma Yok (+%14)' : '🚫 Serbest Kalma Yok'}
                     </Text>
                   </Pressable>
@@ -570,7 +570,7 @@ export function NegotiationModal({
                     onPress={() => setIncludeClause(true)}
                     style={[styles.preset, includeClause && { backgroundColor: colors.accent, borderColor: colors.accent }]}
                   >
-                    <Text style={[styles.presetTxt, includeClause && { color: '#06120B' }]}>
+                    <Text style={[styles.presetTxt, includeClause && { color: colors.onAccent }]}>
                       📜 {formatMoney(clauseAmount)}{!wantsClause ? ' (-%6)' : ''}
                     </Text>
                   </Pressable>

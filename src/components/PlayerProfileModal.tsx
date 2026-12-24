@@ -152,7 +152,7 @@ function StatMini({ label, value, color }: { label: string; value: number; color
 }
 
 const styles = makeStyles(() => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: space.lg },
+  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: space.lg },
   card: { gap: space.md },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   freeBadge: {

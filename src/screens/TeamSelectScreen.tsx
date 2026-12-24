@@ -71,7 +71,7 @@ export function TeamSelectScreen({
                 onPress={() => handleSelectLeague(l.id)}
                 style={[styles.leagueChip, active && styles.leagueChipActive]}
               >
-                <Text style={[styles.leagueTxt, active && { color: '#06120B' }]}>{l.name}</Text>
+                <Text style={[styles.leagueTxt, active && { color: colors.onAccent }]}>{l.name}</Text>
               </Pressable>
             );
           })}
@@ -82,13 +82,13 @@ export function TeamSelectScreen({
             onPress={() => handleSelectDivision(1)}
             style={[styles.divBtn, division === 1 && styles.divBtnActive]}
           >
-            <Text style={[styles.divTxt, division === 1 && { color: '#06120B' }]}>1. Lig (Üst Lig)</Text>
+            <Text style={[styles.divTxt, division === 1 && { color: colors.onAccent }]}>1. Lig (Üst Lig)</Text>
           </Pressable>
           <Pressable
             onPress={() => handleSelectDivision(2)}
             style={[styles.divBtn, division === 2 && styles.divBtnActive]}
           >
-            <Text style={[styles.divTxt, division === 2 && { color: '#06120B' }]}>2. Lig (Alt Lig)</Text>
+            <Text style={[styles.divTxt, division === 2 && { color: colors.onAccent }]}>2. Lig (Alt Lig)</Text>
           </Pressable>
         </View>
       </View>

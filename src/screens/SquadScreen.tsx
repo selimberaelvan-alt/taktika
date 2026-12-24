@@ -281,19 +281,19 @@ export function SquadScreen({
           onPress={() => setSubTab('squad')}
           style={[styles.segBtn, subTab === 'squad' && styles.segActive]}
         >
-          <Text style={[styles.segTxt, subTab === 'squad' && { color: '#06120B' }]}>A Takım</Text>
+          <Text style={[styles.segTxt, subTab === 'squad' && { color: colors.onAccent }]}>A Takım</Text>
         </Pressable>
         <Pressable
           onPress={() => setSubTab('tactics')}
           style={[styles.segBtn, subTab === 'tactics' && styles.segActive]}
         >
-          <Text style={[styles.segTxt, subTab === 'tactics' && { color: '#06120B' }]}>Taktik</Text>
+          <Text style={[styles.segTxt, subTab === 'tactics' && { color: colors.onAccent }]}>Taktik</Text>
         </Pressable>
         <Pressable
           onPress={() => setSubTab('academy')}
           style={[styles.segBtn, subTab === 'academy' && styles.segActive]}
         >
-          <Text style={[styles.segTxt, subTab === 'academy' && { color: '#06120B' }]}>
+          <Text style={[styles.segTxt, subTab === 'academy' && { color: colors.onAccent }]}>
             Akademi ({(game.academy ?? []).length})
           </Text>
         </Pressable>
@@ -357,7 +357,7 @@ export function SquadScreen({
                   onPress={() => handleSelectFormation(f)}
                   style={[styles.chip, active && styles.chipActive]}
                 >
-                  <Text style={[styles.chipText, active && { color: '#06120B' }]}>{f}</Text>
+                  <Text style={[styles.chipText, active && { color: colors.onAccent }]}>{f}</Text>
                 </Pressable>
               );
             })}
@@ -373,7 +373,7 @@ export function SquadScreen({
                   onPress={() => onTactic(t.id)}
                   style={[styles.tacticChip, active && styles.tacticChipActive]}
                 >
-                  <Text style={[styles.tacticName, active && { color: '#06120B' }]}>{t.name}</Text>
+                  <Text style={[styles.tacticName, active && { color: colors.onAccent }]}>{t.name}</Text>
                 </Pressable>
               );
             })}
@@ -519,7 +519,7 @@ export function SquadScreen({
                   onPress={() => onTraining(tr.id)}
                   style={[styles.tacticChip, active && styles.tacticChipActive]}
                 >
-                  <Text style={[styles.tacticName, active && { color: '#06120B' }]}>{tr.name}</Text>
+                  <Text style={[styles.tacticName, active && { color: colors.onAccent }]}>{tr.name}</Text>
                 </Pressable>
               );
             })}
@@ -679,8 +679,8 @@ export function SquadScreen({
               style={[
                 styles.row,
                 i < bench.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-                isSel && { backgroundColor: '#172921' },
-                canSwap && { backgroundColor: '#131E1A' },
+                isSel && { backgroundColor: colors.accentBg },
+                canSwap && { backgroundColor: colors.surfaceAlt },
                 !avail && { opacity: 0.55 },
               ]}
             >
@@ -763,7 +763,7 @@ export function SquadScreen({
             style={[
               styles.row,
               i < xi.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-              selectedId === p.id && { backgroundColor: '#172921' },
+              selectedId === p.id && { backgroundColor: colors.accentBg },
             ]}
           >
             <View style={[styles.posTag, { borderColor: posColor(p.pos) }]}>
@@ -861,7 +861,7 @@ function SettingRow({
                 active && { backgroundColor: colors.accent, borderColor: colors.accent },
               ]}
             >
-              <Text style={{ color: active ? '#06120B' : colors.text, fontSize: 11, fontWeight: '700' }}>
+              <Text style={{ color: active ? colors.onAccent : colors.text, fontSize: 11, fontWeight: '700' }}>
                 {txt}
               </Text>
             </Pressable>

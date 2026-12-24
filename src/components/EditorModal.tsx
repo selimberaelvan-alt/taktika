@@ -202,19 +202,19 @@ export function EditorModal({
                 onPress={() => setTab('players')}
                 style={[styles.segBtn, tab === 'players' && styles.segActive]}
               >
-                <Text style={[styles.segTxt, tab === 'players' && { color: '#06120B' }]}>Oyuncular</Text>
+                <Text style={[styles.segTxt, tab === 'players' && { color: colors.onAccent }]}>Oyuncular</Text>
               </Pressable>
               <Pressable
                 onPress={() => setTab('teams')}
                 style={[styles.segBtn, tab === 'teams' && styles.segActive]}
               >
-                <Text style={[styles.segTxt, tab === 'teams' && { color: '#06120B' }]}>Kulüpler</Text>
+                <Text style={[styles.segTxt, tab === 'teams' && { color: colors.onAccent }]}>Kulüpler</Text>
               </Pressable>
               <Pressable
                 onPress={() => setTab('pack')}
                 style={[styles.segBtn, tab === 'pack' && styles.segActive]}
               >
-                <Text style={[styles.segTxt, tab === 'pack' && { color: '#06120B' }]}>Paket (.json)</Text>
+                <Text style={[styles.segTxt, tab === 'pack' && { color: colors.onAccent }]}>Paket (.json)</Text>
               </Pressable>
             </View>
 
@@ -234,13 +234,13 @@ export function EditorModal({
                   onPress={() => setOnlyMyClub(true)}
                   style={[styles.pill, onlyMyClub && styles.pillActive]}
                 >
-                  <Text style={[styles.pillTxt, onlyMyClub && { color: '#06120B' }]}>Sadece Kendi Kadrom</Text>
+                  <Text style={[styles.pillTxt, onlyMyClub && { color: colors.onAccent }]}>Sadece Kendi Kadrom</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => setOnlyMyClub(false)}
                   style={[styles.pill, !onlyMyClub && styles.pillActive]}
                 >
-                  <Text style={[styles.pillTxt, !onlyMyClub && { color: '#06120B' }]}>Tüm Dünya</Text>
+                  <Text style={[styles.pillTxt, !onlyMyClub && { color: colors.onAccent }]}>Tüm Dünya</Text>
                 </Pressable>
               </View>
             )}
@@ -516,7 +516,7 @@ const styles = makeStyles(() => ({
   editTagTxt: { color: colors.accent, fontSize: 11, fontWeight: '800' },
   dialogOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(4,8,14,0.78)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     padding: space.lg,
   },

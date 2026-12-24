@@ -5,6 +5,7 @@ import { ClubModal, ClubTab } from '../components/ClubModal';
 import { EditorModal } from '../components/EditorModal';
 import { InboxModal } from '../components/InboxModal';
 import { ManagerAvatar } from '../components/ManagerAvatar';
+import { ClubIcon, InboxIcon, TrophyIcon } from '../components/NavIcons';
 import { SaveSlotsModal } from '../components/SaveSlotsModal';
 import { TeamBadge } from '../components/TeamBadge';
 import { Button, Card, SectionTitle } from '../components/ui';
@@ -154,15 +155,15 @@ export function HomeScreen({
             {(game.division ?? 1) === 2 ? ' · 2. Lig' : ''} · {curMonth} · Hedef: İlk {game.boardTarget}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: 5 }}>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
           <Pressable onPress={() => setInboxOpen(true)} style={styles.museumBtn}>
-            <Text style={[styles.museumTxt, { color: colors.text }]}>📬</Text>
+            <InboxIcon size={17} color={colors.text} />
           </Pressable>
           <Pressable onPress={() => openClub('facilities')} style={styles.museumBtn}>
-            <Text style={[styles.museumTxt, { color: colors.accent }]}>🏟️</Text>
+            <ClubIcon size={17} color={colors.accent} />
           </Pressable>
           <Pressable onPress={() => setMuseumOpen(true)} style={styles.museumBtn}>
-            <Text style={styles.museumTxt}>🏆</Text>
+            <TrophyIcon size={17} color={colors.yellow} />
           </Pressable>
         </View>
       </View>
@@ -175,8 +176,8 @@ export function HomeScreen({
       </View>
 
       {game.boardWarning && !seasonOver && (
-        <Pressable onPress={() => openClub('board')} style={[styles.offerBanner, { borderColor: colors.red, backgroundColor: '#241416' }]}>
-          <Text style={[styles.offerBannerTxt, { color: '#FF9F43', fontSize: 12 }]}>{game.boardWarning}</Text>
+        <Pressable onPress={() => openClub('board')} style={[styles.offerBanner, { borderColor: colors.red, backgroundColor: colors.dangerBg }]}>
+          <Text style={[styles.offerBannerTxt, { color: colors.red, fontSize: 12 }]}>{game.boardWarning}</Text>
         </Pressable>
       )}
 
@@ -613,8 +614,8 @@ export function HomeScreen({
                 <View style={styles.setRow}>
                   <Text style={styles.setTxt}>Tema</Text>
                   <Pressable onPress={onToggleTheme} style={[styles.setPill, themeMode === 'light' && styles.setPillActive]}>
-                    <Text style={[styles.setPillTxt, themeMode === 'light' && { color: '#FFFFFF' }]}>
-                      {themeMode === 'dark' ? '🌙 Koyu' : '☀️ Aydınlık'}
+                    <Text style={[styles.setPillTxt, themeMode === 'light' && { color: colors.onAccent }]}>
+                      {themeMode === 'dark' ? 'Koyu' : 'Aydınlık'}
                     </Text>
                   </Pressable>
                 </View>
@@ -633,7 +634,7 @@ export function HomeScreen({
                     <Text
                       style={[
                         styles.setPillTxt,
-                        (game.settings?.haptics ?? true) && { color: '#06120B' },
+                        (game.settings?.haptics ?? true) && { color: colors.onAccent },
                       ]}
                     >
                       {(game.settings?.haptics ?? true) ? 'Açık' : 'Kapalı'}
@@ -655,7 +656,7 @@ export function HomeScreen({
                     <Text
                       style={[
                         styles.setPillTxt,
-                        (game.settings?.defaultSpeed ?? 'normal') === 'fast' && { color: '#06120B' },
+                        (game.settings?.defaultSpeed ?? 'normal') === 'fast' && { color: colors.onAccent },
                       ]}
                     >
                       {(game.settings?.defaultSpeed ?? 'normal') === 'fast' ? '2x Hızlı' : '1x Normal'}
@@ -740,7 +741,7 @@ const styles = makeStyles(() => ({
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   menuBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     padding: space.lg,
   },

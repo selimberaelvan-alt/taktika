@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MatchDetail } from '../components/MatchDetail';
+import { NewspaperIcon } from '../components/NavIcons';
 import { Button, Card, SectionTitle } from '../components/ui';
 import { buildPostMatchHeadline } from '../game/pressAndTalk';
 import { GameState, Match } from '../game/types';
@@ -34,9 +35,9 @@ export function MatchResultScreen({
         : game.matches.filter((m) => m.week === match.week && m.id !== match.id && m.played);
 
   const headerText = isSuperCup
-    ? '🏆 SÜPER KUPA FİNALİ'
+    ? 'SÜPER KUPA FİNALİ'
     : isFriendly
-      ? `🤝 ${match.roundName?.toUpperCase() ?? 'HAZIRLIK MAÇI'}`
+      ? `${match.roundName?.toUpperCase() ?? 'HAZIRLIK MAÇI'}`
       : isDomestic
         ? `${(game.domesticCup?.name ?? 'ÜLKE KUPASI').toUpperCase()} · ${match.roundName?.toUpperCase() ?? ''}`
         : euroCup
@@ -52,7 +53,10 @@ export function MatchResultScreen({
 
         {/* Maç Sonu Gazete Manşeti */}
         <View style={styles.paperBox}>
-          <Text style={styles.paperTag}>📰 {headline.paper}</Text>
+          <View style={styles.paperHeader}>
+            <NewspaperIcon size={13} color={colors.accent} />
+            <Text style={styles.paperTag}>{headline.paper}</Text>
+          </View>
           <Text style={styles.paperTitle}>{headline.headline}</Text>
         </View>
 
@@ -87,18 +91,20 @@ export function MatchResultScreen({
 const styles = makeStyles(() => ({
   week: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1.5, textAlign: 'center', marginBottom: space.sm },
   paperBox: {
-    backgroundColor: colors.accentBg,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.accentDim,
+    borderColor: colors.border,
+    borderLeftWidth: 3.5,
+    borderLeftColor: colors.accent,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
-    paddingVertical: 10,
+    paddingVertical: 11,
     marginBottom: space.md,
-    alignItems: 'center',
-    gap: 3,
+    gap: 4,
   },
-  paperTag: { color: colors.accent, fontSize: 9.5, fontWeight: '900', letterSpacing: 1.4 },
-  paperTitle: { color: colors.text, fontSize: 13, fontWeight: '800', textAlign: 'center', lineHeight: 18 },
+  paperHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  paperTag: { color: colors.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1.4, textTransform: 'uppercase' },
+  paperTitle: { color: colors.text, fontSize: 13.5, fontWeight: '800', lineHeight: 19 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: space.md },
   name: { flex: 1, color: colors.text, fontSize: 12, fontWeight: '600' },
   score: { color: colors.text, fontWeight: '800', minWidth: 56, textAlign: 'center', fontVariant: ['tabular-nums'] },

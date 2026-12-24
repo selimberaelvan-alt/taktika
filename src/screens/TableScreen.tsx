@@ -146,19 +146,19 @@ export function TableScreen({
           onPress={() => setSubTab('league')}
           style={[styles.segBtn, subTab === 'league' && styles.segActive]}
         >
-          <Text style={[styles.segTxt, subTab === 'league' && { color: '#06120B' }]}>Lig</Text>
+          <Text style={[styles.segTxt, subTab === 'league' && { color: colors.onAccent }]}>Lig</Text>
         </Pressable>
         <Pressable
           onPress={() => setSubTab('cup')}
           style={[styles.segBtn, subTab === 'cup' && styles.segActive]}
         >
-          <Text style={[styles.segTxt, subTab === 'cup' && { color: '#06120B' }]}>Kupa</Text>
+          <Text style={[styles.segTxt, subTab === 'cup' && { color: colors.onAccent }]}>Kupa</Text>
         </Pressable>
         <Pressable
           onPress={() => setSubTab('europe')}
           style={[styles.segBtn, subTab === 'europe' && styles.segActive]}
         >
-          <Text style={[styles.segTxt, subTab === 'europe' && { color: '#06120B' }]}>Avrupa</Text>
+          <Text style={[styles.segTxt, subTab === 'europe' && { color: colors.onAccent }]}>Avrupa</Text>
         </Pressable>
       </View>
 
@@ -180,7 +180,7 @@ export function TableScreen({
                   }}
                   style={[styles.lChip, active && styles.lChipActive]}
                 >
-                  <Text style={[styles.lChipTxt, active && { color: '#06120B' }]}>{l.short}</Text>
+                  <Text style={[styles.lChipTxt, active && { color: colors.onAccent }]}>{l.short}</Text>
                 </Pressable>
               );
             })}
@@ -192,13 +192,13 @@ export function TableScreen({
                 onPress={() => setViewMyDiv1(false)}
                 style={[styles.segBtn, !viewMyDiv1 && styles.segActive]}
               >
-                <Text style={[styles.segTxt, !viewMyDiv1 && { color: '#06120B' }]}>2. Lig (Senin Ligin)</Text>
+                <Text style={[styles.segTxt, !viewMyDiv1 && { color: colors.onAccent }]}>2. Lig (Senin Ligin)</Text>
               </Pressable>
               <Pressable
                 onPress={() => setViewMyDiv1(true)}
                 style={[styles.segBtn, viewMyDiv1 && styles.segActive]}
               >
-                <Text style={[styles.segTxt, viewMyDiv1 && { color: '#06120B' }]}>1. Lig (Üst Lig)</Text>
+                <Text style={[styles.segTxt, viewMyDiv1 && { color: colors.onAccent }]}>1. Lig (Üst Lig)</Text>
               </Pressable>
             </View>
           )}
@@ -367,7 +367,7 @@ const styles = makeStyles(() => ({
     paddingLeft: 6,
     gap: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.05)',
+    borderTopColor: colors.border,
   },
   zoneTopTick: {
     width: 6,

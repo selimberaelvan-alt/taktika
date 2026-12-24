@@ -343,7 +343,7 @@ export function TransferScreen({
             ] as [Mode, string][]
           ).map(([m, label]) => (
             <Pressable key={m} onPress={() => setMode(m)} style={[styles.segBtn, mode === m && styles.segActive]}>
-              <Text style={[styles.segTxt, mode === m && { color: '#06120B' }]} numberOfLines={1}>
+              <Text style={[styles.segTxt, mode === m && { color: colors.onAccent }]} numberOfLines={1}>
                 {label}
               </Text>
             </Pressable>
@@ -375,7 +375,7 @@ export function TransferScreen({
                       },
                     ]}
                   >
-                    <Text style={[styles.chipTxt, { color: active ? '#06120B' : colors.muted }]}>
+                    <Text style={[styles.chipTxt, { color: active ? colors.onAccent : colors.muted }]}>
                       {pos === 'ALL' ? 'Tümü' : pos}
                     </Text>
                   </Pressable>
@@ -396,7 +396,7 @@ export function TransferScreen({
                       },
                     ]}
                   >
-                    <Text style={[styles.chipTxt, { color: onlyAffordable ? '#06120B' : colors.muted }]}>
+                    <Text style={[styles.chipTxt, { color: onlyAffordable ? colors.onAccent : colors.muted }]}>
                       € Uygun
                     </Text>
                   </Pressable>
@@ -410,7 +410,7 @@ export function TransferScreen({
                       },
                     ]}
                   >
-                    <Text style={[styles.chipTxt, { color: onlyShortlist ? '#06120B' : colors.muted }]}>
+                    <Text style={[styles.chipTxt, { color: onlyShortlist ? colors.onAccent : colors.muted }]}>
                       ⭐ Takip ({shortlistSet.size})
                     </Text>
                   </Pressable>
@@ -462,8 +462,8 @@ export function TransferScreen({
                   </Text>
                 </View>
                 <View style={[styles.actionBtn, styles.buyBtn]}>
-                  <Text style={[styles.actionPrice, { color: '#06120B' }]}>{formatMoney(o.currentOffer)}</Text>
-                  <Text style={[styles.actionLbl, { color: '#06120B' }]}>PAZARLIK</Text>
+                  <Text style={[styles.actionPrice, { color: colors.onAccent }]}>{formatMoney(o.currentOffer)}</Text>
+                  <Text style={[styles.actionLbl, { color: colors.onAccent }]}>PAZARLIK</Text>
                 </View>
               </Pressable>
             );
@@ -568,7 +568,7 @@ export function TransferScreen({
                     <Text
                       style={[
                         styles.actionPrice,
-                        (mode === 'buy' || mode === 'free') && !isBlocked && !rival && { color: '#06120B' },
+                        (mode === 'buy' || mode === 'free') && !isBlocked && !rival && { color: colors.onAccent },
                         mode === 'buy' && rival && { color: colors.text },
                         mode === 'sell' && { color: colors.text },
                         isBlocked && { color: colors.faint },
@@ -579,7 +579,7 @@ export function TransferScreen({
                     <Text
                       style={[
                         styles.actionLbl,
-                        (mode === 'buy' || mode === 'free') && !isBlocked && !rival && { color: '#06120B' },
+                        (mode === 'buy' || mode === 'free') && !isBlocked && !rival && { color: colors.onAccent },
                         mode === 'buy' && rival && { color: colors.red },
                         mode === 'sell' && { color: colors.red },
                         isBlocked && { color: colors.faint },
@@ -680,7 +680,7 @@ export function TransferScreen({
                         },
                       ]}
                     >
-                      <Text style={[styles.chipTxt, { color: leagueFilter === 'ALL' ? '#06120B' : colors.muted }]}>
+                      <Text style={[styles.chipTxt, { color: leagueFilter === 'ALL' ? colors.onAccent : colors.muted }]}>
                         Tüm Ligler
                       </Text>
                     </Pressable>
@@ -698,7 +698,7 @@ export function TransferScreen({
                             },
                           ]}
                         >
-                          <Text style={[styles.chipTxt, { color: active ? '#06120B' : colors.muted }]}>{l.name}</Text>
+                          <Text style={[styles.chipTxt, { color: active ? colors.onAccent : colors.muted }]}>{l.name}</Text>
                         </Pressable>
                       );
                     })}
@@ -723,7 +723,7 @@ export function TransferScreen({
                           },
                         ]}
                       >
-                        <Text style={[styles.chipTxt, { color: active ? '#06120B' : colors.muted }]}>
+                        <Text style={[styles.chipTxt, { color: active ? colors.onAccent : colors.muted }]}>
                           {af.id === 'ALL' ? 'Tümü' : af.id === 'U21' ? '≤21 Genç' : af.id === '31P' ? '31+ Tecrübeli' : af.label}
                         </Text>
                       </Pressable>
@@ -749,7 +749,7 @@ export function TransferScreen({
                           },
                         ]}
                       >
-                        <Text style={[styles.chipTxt, { color: active ? '#06120B' : colors.muted }]}>
+                        <Text style={[styles.chipTxt, { color: active ? colors.onAccent : colors.muted }]}>
                           {r === 0 ? 'Tümü' : `${r}+`}
                         </Text>
                       </Pressable>
@@ -782,7 +782,7 @@ export function TransferScreen({
                             },
                           ]}
                         >
-                          <Text style={[styles.chipTxt, { color: active ? '#06120B' : colors.muted }]}>{lbl}</Text>
+                          <Text style={[styles.chipTxt, { color: active ? colors.onAccent : colors.muted }]}>{lbl}</Text>
                         </Pressable>
                       );
                     })}
@@ -804,7 +804,7 @@ export function TransferScreen({
                         },
                       ]}
                     >
-                      <Text style={[styles.chipTxt, { color: !onlyExpiring ? '#06120B' : colors.muted }]}>Tümü</Text>
+                      <Text style={[styles.chipTxt, { color: !onlyExpiring ? colors.onAccent : colors.muted }]}>Tümü</Text>
                     </Pressable>
                     <Pressable
                       onPress={() => setOnlyExpiring(true)}
@@ -816,7 +816,7 @@ export function TransferScreen({
                         },
                       ]}
                     >
-                      <Text style={[styles.chipTxt, { color: onlyExpiring ? '#06120B' : colors.muted }]}>
+                      <Text style={[styles.chipTxt, { color: onlyExpiring ? colors.onAccent : colors.muted }]}>
                         ⏳ Son Yılı (Bosman / İndirimli)
                       </Text>
                     </Pressable>
@@ -842,7 +842,7 @@ export function TransferScreen({
                 onPress={() => setFilterOpen(false)}
                 style={[styles.filterFootBtn, { backgroundColor: colors.accent, flex: 1.4 }]}
               >
-                <Text style={{ color: '#06120B', fontSize: 13, fontWeight: '800' }}>
+                <Text style={{ color: colors.onAccent, fontSize: 13, fontWeight: '800' }}>
                   Uygula ({list.length} oyuncu)
                 </Text>
               </Pressable>
@@ -939,7 +939,7 @@ const styles = makeStyles(() => ({
     alignItems: 'center',
   },
   buyBtn: { backgroundColor: colors.accent },
-  rivalBtn: { backgroundColor: '#261416', borderWidth: 1, borderColor: colors.red },
+  rivalBtn: { backgroundColor: colors.dangerBg, borderWidth: 1, borderColor: colors.red },
   sellBtn: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
   disabledBtn: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
   actionPrice: { fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
@@ -947,7 +947,7 @@ const styles = makeStyles(() => ({
   empty: { color: colors.faint, textAlign: 'center', marginTop: space.xl, paddingHorizontal: space.lg },
   filterOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
     padding: space.md,
   },

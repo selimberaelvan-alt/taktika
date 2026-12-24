@@ -142,7 +142,7 @@ export function MainMenuScreen({
             <Text style={styles.activeTeam} numberOfLines={1}>{activeMeta.teamName}</Text>
             <Text style={styles.activeLeague} numberOfLines={1}>{activeMeta.leagueName}</Text>
             <Pressable onPress={onContinue} style={styles.primaryCta}>
-              <PlayIcon color="#06120B" size={14} />
+              <PlayIcon color={colors.onAccent} size={14} />
               <Text style={styles.primaryCtaTxt}>KARİYERE DEVAM ET</Text>
             </Pressable>
           </View>
@@ -154,7 +154,7 @@ export function MainMenuScreen({
         onPress={handleNewPress}
         style={[styles.newCareerBtn, !hasActiveGame && styles.primaryCta]}
       >
-        <PlusIcon color={hasActiveGame ? colors.text : '#06120B'} size={16} />
+        <PlusIcon color={hasActiveGame ? colors.text : colors.onAccent} size={16} />
         <Text style={[styles.newCareerTxt, !hasActiveGame && styles.primaryCtaTxt]}>
           {firstEmptySlot ? `YENİ KARİYER BAŞLAT (SLOT ${firstEmptySlot})` : 'YENİ KARİYER BAŞLAT'}
         </Text>
@@ -176,7 +176,7 @@ export function MainMenuScreen({
               style={[styles.slotRow, isCur && styles.slotRowActive]}
             >
               <View style={[styles.slotBadge, isCur && styles.slotBadgeActive]}>
-                <Text style={[styles.slotNum, isCur && { color: '#06120B' }]}>0{s}</Text>
+                <Text style={[styles.slotNum, isCur && { color: colors.onAccent }]}>0{s}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 {info ? (
@@ -285,7 +285,7 @@ const styles = makeStyles(() => ({
     overflow: 'hidden',
     borderWidth: 2,
     borderColor: colors.accent,
-    backgroundColor: '#07130D',
+    backgroundColor: colors.accentBg,
   },
   logoImg: { width: '100%', height: '100%' },
   title: {
@@ -339,7 +339,7 @@ const styles = makeStyles(() => ({
     paddingHorizontal: 16,
   },
   primaryCtaTxt: {
-    color: '#06120B',
+    color: colors.onAccent,
     fontSize: 13,
     fontWeight: '900',
     letterSpacing: 0.8,

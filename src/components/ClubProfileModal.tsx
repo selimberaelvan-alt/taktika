@@ -178,7 +178,7 @@ export function ClubProfileModal({
                     onPress={() => setPosFilter(f)}
                     style={[styles.fChip, active && styles.fChipActive]}
                   >
-                    <Text style={[styles.fChipTxt, active && { color: '#06120B' }]}>
+                    <Text style={[styles.fChipTxt, active && { color: colors.onAccent }]}>
                       {f === 'ALL' ? 'Tümü' : f}
                     </Text>
                   </Pressable>
@@ -381,7 +381,7 @@ const styles = makeStyles(() => ({
     paddingHorizontal: 7,
     paddingVertical: 5,
     borderRadius: 6,
-    backgroundColor: '#1E1630',
+    backgroundColor: colors.infoBg,
     borderWidth: 1,
     borderColor: '#9B6BFF',
   },

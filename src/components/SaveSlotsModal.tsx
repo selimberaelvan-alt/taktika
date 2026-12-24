@@ -102,7 +102,7 @@ export function SaveSlotsModal({
 }
 
 const styles = makeStyles(() => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: space.lg },
+  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: space.lg },
   card: { gap: space.sm },
   kicker: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1.5 },
   title: { color: colors.text, fontSize: 22, fontWeight: '800' },
@@ -126,7 +126,7 @@ const styles = makeStyles(() => ({
     paddingVertical: 7,
     borderRadius: radius.sm,
   },
-  loadTxt: { color: '#06120B', fontSize: 12, fontWeight: '800' },
+  loadTxt: { color: colors.onAccent, fontSize: 12, fontWeight: '800' },
   delBtn: {
     backgroundColor: colors.surface,
     borderWidth: 1,

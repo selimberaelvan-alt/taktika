@@ -217,11 +217,11 @@ const styles = makeStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  promoteTxt: { color: '#06120B', fontSize: 12, fontWeight: '800' },
+  promoteTxt: { color: colors.onAccent, fontSize: 12, fontWeight: '800' },
   newsLine: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     padding: space.lg,
   },

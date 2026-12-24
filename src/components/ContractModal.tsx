@@ -182,7 +182,7 @@ export function ContractModal({
                         onPress={() => setYears(y)}
                         style={[styles.yearBtn, active && styles.yearActive]}
                       >
-                        <Text style={[styles.yearTxt, active && { color: '#06120B' }]}>{y} Yıl</Text>
+                        <Text style={[styles.yearTxt, active && { color: colors.onAccent }]}>{y} Yıl</Text>
                       </Pressable>
                     );
                   })}
@@ -196,7 +196,7 @@ export function ContractModal({
                     onPress={() => setIncludeClause(false)}
                     style={[styles.yearBtn, !includeClause && styles.yearActive]}
                   >
-                    <Text style={[styles.yearTxt, !includeClause && { color: '#06120B' }]}>
+                    <Text style={[styles.yearTxt, !includeClause && { color: colors.onAccent }]}>
                       {wantsClause ? '🚫 Kaldır (+%14 Maaş)' : '🚫 Madde Yok'}
                     </Text>
                   </Pressable>
@@ -204,7 +204,7 @@ export function ContractModal({
                     onPress={() => setIncludeClause(true)}
                     style={[styles.yearBtn, includeClause && styles.yearActive]}
                   >
-                    <Text style={[styles.yearTxt, includeClause && { color: '#06120B' }]}>
+                    <Text style={[styles.yearTxt, includeClause && { color: colors.onAccent }]}>
                       📜 {formatMoney(clauseAmount)}{!wantsClause ? ' (-%6 Maaş)' : ''}
                     </Text>
                   </Pressable>
@@ -250,14 +250,14 @@ export function ContractModal({
 }
 
 const styles = makeStyles(() => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: space.lg },
+  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: space.lg },
   card: { gap: space.sm },
   kicker: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1.5 },
   title: { color: colors.text, fontSize: 22, fontWeight: '800' },
   meta: { color: colors.muted, fontSize: 13 },
   hint: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 2 },
   refusedBox: {
-    backgroundColor: '#241416',
+    backgroundColor: colors.dangerBg,
     borderWidth: 1,
     borderColor: colors.red,
     borderRadius: radius.md,
@@ -267,7 +267,7 @@ const styles = makeStyles(() => ({
   refusedTitle: { color: colors.red, fontSize: 14, fontWeight: '800' },
   refusedTxt: { color: colors.text, fontSize: 12, lineHeight: 18 },
   warnBox: {
-    backgroundColor: 'rgba(245, 197, 24, 0.1)',
+    backgroundColor: colors.warningBg,
     borderWidth: 1,
     borderColor: colors.yellow,
     borderRadius: radius.sm,
