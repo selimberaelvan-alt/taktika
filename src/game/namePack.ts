@@ -5,11 +5,20 @@ export interface NamePackTeamEntry {
   short?: string;
 }
 
+export interface NamePackPlayerObj {
+  name: string;
+  rating?: number;
+  age?: number;
+  potential?: number;
+}
+
+export type NamePackPlayerEntry = string | NamePackPlayerObj;
+
 export interface NamePackSquadEntry {
-  KL?: string[];
-  DEF?: string[];
-  OS?: string[];
-  FV?: string[];
+  KL?: NamePackPlayerEntry[];
+  DEF?: NamePackPlayerEntry[];
+  OS?: NamePackPlayerEntry[];
+  FV?: NamePackPlayerEntry[];
 }
 
 export interface TaktikaNamePack {
@@ -48,11 +57,11 @@ export function exportNamePack(game: GameState, onlyCurrentLeague = false): Takt
     const clubPlayers = game.players.filter((p) => p.teamId === t.id);
     const entry: NamePackSquadEntry = {};
     for (const pos of POSITIONS) {
-      const names = clubPlayers
+      const entries = clubPlayers
         .filter((p) => p.pos === pos)
         .sort((a, b) => b.rating - a.rating)
-        .map((p) => p.name);
-      if (names.length > 0) entry[pos] = names;
+        .map((p) => ({ name: p.name, rating: p.rating, age: p.age }));
+      if (entries.length > 0) entry[pos] = entries;
     }
     squads[t.id] = entry;
   }
@@ -121,8 +130,8 @@ export function applyNamePack(game: GameState, pack: TaktikaNamePack): ApplyName
     return t;
   });
 
-  // Mevki + güç sırasına göre oyuncu ID -> yeni isim haritası oluştur
-  const renameById = new Map<string, string>();
+  // Mevki + güç sırasına göre oyuncu ID -> güncelleme haritası oluştur
+  const patchById = new Map<string, NamePackPlayerObj>();
 
   if (pack.squads) {
     for (const [teamId, squadEntry] of Object.entries(pack.squads)) {
@@ -143,7 +152,17 @@ export function applyNamePack(game: GameState, pack: TaktikaNamePack): ApplyName
           if (typeof raw === 'string') {
             const clean = raw.trim().slice(0, 32);
             if (clean.length >= 2) {
-              renameById.set(posPlayers[i].id, clean);
+              patchById.set(posPlayers[i].id, { name: clean });
+            }
+          } else if (raw && typeof raw === 'object' && typeof raw.name === 'string') {
+            const clean = raw.name.trim().slice(0, 32);
+            if (clean.length >= 2) {
+              patchById.set(posPlayers[i].id, {
+                name: clean,
+                rating: typeof raw.rating === 'number' && Number.isFinite(raw.rating) ? raw.rating : undefined,
+                age: typeof raw.age === 'number' && Number.isFinite(raw.age) ? raw.age : undefined,
+                potential: typeof raw.potential === 'number' && Number.isFinite(raw.potential) ? raw.potential : undefined,
+              });
             }
           }
         }
@@ -157,17 +176,40 @@ export function applyNamePack(game: GameState, pack: TaktikaNamePack): ApplyName
       if (typeof raw === 'string') {
         const clean = raw.trim().slice(0, 32);
         if (clean.length >= 2) {
-          renameById.set(playerId, clean);
+          const prev = patchById.get(playerId);
+          patchById.set(playerId, { ...prev, name: clean });
         }
       }
     }
   }
 
+  const clampNum = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(v)));
+
   const nextPlayers = game.players.map((p) => {
-    const newName = renameById.get(p.id);
-    if (newName && newName !== p.name) {
+    const patch = patchById.get(p.id);
+    if (!patch) return p;
+    const nextRating = patch.rating !== undefined ? clampNum(patch.rating, 48, 93) : p.rating;
+    const nextAge = patch.age !== undefined ? clampNum(patch.age, 16, 42) : p.age;
+    const autoPot =
+      nextAge <= 22 ? Math.min(94, nextRating + 5) : nextAge <= 25 ? Math.min(93, nextRating + 2) : nextRating;
+    const nextPot =
+      patch.potential !== undefined
+        ? Math.max(nextRating, clampNum(patch.potential, nextRating, 94))
+        : Math.max(nextRating, patch.rating !== undefined ? autoPot : p.potential);
+    if (
+      patch.name !== p.name ||
+      nextRating !== p.rating ||
+      nextAge !== p.age ||
+      nextPot !== p.potential
+    ) {
       playersUpdated++;
-      return { ...p, name: newName };
+      return {
+        ...p,
+        name: patch.name,
+        rating: nextRating,
+        age: nextAge,
+        potential: nextPot,
+      };
     }
     return p;
   });
