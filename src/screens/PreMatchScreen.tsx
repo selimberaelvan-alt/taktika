@@ -117,6 +117,7 @@ export function PreMatchScreen({
               <ClipboardIcon size={13} color={colors.muted} />
               <Text style={styles.scoutLine}>
                 Rakip: <Text style={{ color: colors.text, fontWeight: '700' }}>{oppForm} · {oppTac}</Text>
+                {opp.coach ? ` · TD: ${opp.coach.name}` : ''}
                 {'  ·  '}
                 {h2hRec
                   ? `H2H ${h2hRec.w}G ${h2hRec.d}B ${h2hRec.l}M`

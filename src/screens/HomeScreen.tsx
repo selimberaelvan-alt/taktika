@@ -21,6 +21,7 @@ import { getPendingUserPlayoffMatch } from '../game/playoff';
 import { SaveSlot } from '../game/storage';
 import { computeTable } from '../game/table';
 import { getTactic } from '../game/tactics';
+import { isDeadlineDayWeek, MeetingTone } from '../game/fmDepth';
 import { TaktikaNamePack } from '../game/namePack';
 import { Facilities, GameState, Match, SponsorDeal } from '../game/types';
 import { colors, makeStyles, radius, space, ThemeMode } from '../theme';
@@ -49,6 +50,7 @@ interface Props {
   onRenamePlayer: (playerId: string, newName: string) => void;
   onRenameTeam: (teamId: string, newName: string, newShort: string) => void;
   onImportNamePack: (pack: TaktikaNamePack) => { teamsUpdated: number; playersUpdated: number };
+  onTeamMeeting: (tone: MeetingTone) => void;
   onUpdateSettings: (s: { haptics: boolean; defaultSpeed: 'normal' | 'fast' }) => void;
   themeMode: ThemeMode;
   onToggleTheme: () => void;
@@ -78,6 +80,7 @@ export function HomeScreen({
   onRenamePlayer,
   onRenameTeam,
   onImportNamePack,
+  onTeamMeeting,
   onUpdateSettings,
   themeMode,
   onToggleTheme,
@@ -174,6 +177,17 @@ export function HomeScreen({
         <Stat label="BÜTÇE" value={formatMoney(game.money)} accent onPress={() => openClub('budget')} />
         <Stat label="HAFTA" value={`${Math.min(game.currentWeek, game.totalWeeks)}/${game.totalWeeks}`} />
       </View>
+
+      {!seasonOver && isDeadlineDayWeek(game.currentWeek) && (
+        <Pressable
+          onPress={onOpenTransfers}
+          style={[styles.offerBanner, { borderColor: colors.yellow, backgroundColor: colors.warningBg }]}
+        >
+          <Text style={[styles.offerBannerTxt, { color: colors.yellow, fontSize: 12 }]}>
+            TRANSFER SON GÜNÜ (DEADLINE DAY) · Son dakika fırsatları için Transfer ekranına git ›
+          </Text>
+        </Pressable>
+      )}
 
       {game.boardWarning && !seasonOver && (
         <Pressable onPress={() => openClub('board')} style={[styles.offerBanner, { borderColor: colors.red, backgroundColor: colors.dangerBg }]}>
@@ -570,6 +584,26 @@ export function HomeScreen({
                       [
                         { text: 'Vazgeç', style: 'cancel' },
                         { text: 'İlerle', onPress: () => onFastForward(4) },
+                      ],
+                    );
+                  }}
+                />
+              )}
+              {!seasonOver && (
+                <Button
+                  title={`Takım Toplantısı (Kalan: ${game.teamMeetingsLeft ?? 3}/3)`}
+                  variant="ghost"
+                  disabled={(game.teamMeetingsLeft ?? 3) <= 0}
+                  onPress={() => {
+                    setQuickMenuOpen(false);
+                    Alert.alert(
+                      'Takım Toplantısı',
+                      'Soyunma odasını topladın. Kaptanının liderliği konuşmanın etkisini artıracak. Nasıl bir ton seçersin?',
+                      [
+                        { text: 'Vazgeç', style: 'cancel' },
+                        { text: 'Baskıyı Azalt', onPress: () => onTeamMeeting('calm') },
+                        { text: 'Hedefi Hatırlat', onPress: () => onTeamMeeting('rally') },
+                        { text: 'Disiplin & Reaksiyon', onPress: () => onTeamMeeting('demand') },
                       ],
                     );
                   }}

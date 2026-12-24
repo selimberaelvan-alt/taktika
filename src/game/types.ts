@@ -2,6 +2,21 @@ export type LeagueId = 'tr' | 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'eur';
 
 export type Position = 'KL' | 'DEF' | 'OS' | 'FV';
 
+/** Detaylı futbol mevkileri (FC 27 / FM rol karşılıkları) */
+export type SubPosition =
+  | 'KL'
+  | 'SLB'
+  | 'STP'
+  | 'SĞB'
+  | 'MDO'
+  | 'MO'
+  | 'MOO'
+  | 'SLO'
+  | 'SĞO'
+  | 'SLK'
+  | 'SĞK'
+  | 'SNT';
+
 export type Tactic =
   | 'balanced'
   | 'tikitaka'
@@ -98,6 +113,8 @@ export interface Team {
   baseStrength: number;
   /** Dinamik kulüp itibarı (şampiyonluk, kupa ve Avrupa başarısıyla artar) */
   reputation?: number;
+  /** Kulübün aktif teknik direktörü ve oyun stili */
+  coach?: { name: string; style: Tactic; rep: number };
   rivals?: string[];
 }
 
@@ -113,7 +130,11 @@ export interface Player {
   nationality: LeagueId;
   name: string;
   pos: Position;
+  /** Detaylı mevki (SLB, STP, SĞB, MDO, MO, MOO, SLO, SĞO, SLK, SĞK, SNT) */
+  role?: SubPosition;
   rating: number;
+  /** Sezon başındaki reyting (gelişim raporu için) */
+  seasonStartRating?: number;
   /** Son sezon başı güç değişimi (+3 / -2 vb.) */
   lastDelta?: number;
   potential: number;
@@ -134,6 +155,8 @@ export interface Player {
   loanWagePct?: number;
   /** Üst üste ilk 11'de oynamadığı hafta sayısı (süre talebi için) */
   benchStreak?: number;
+  /** Oynama süresi sözü: sonraki 3 maçta ilk 11 sözü verildi mi */
+  promisedStarts?: number;
   wage?: number;
   suspended: number;
   /** Avrupa kupalarında ayrı takip edilen sarı kart ve ceza */
@@ -160,7 +183,11 @@ export interface AcademyProspect {
   id: string;
   name: string;
   pos: Position;
+  /** Detaylı mevki (SLB, STP, SĞB, MDO, MO, MOO, SLO, SĞO, SLK, SĞK, SNT) */
+  role?: SubPosition;
   rating: number;
+  /** Sezon başındaki reyting (gelişim raporu için) */
+  seasonStartRating?: number;
   /** Son sezon başı güç değişimi (+3 / -2 vb.) */
   lastDelta?: number;
   potential: number;
@@ -407,6 +434,12 @@ export interface GameState {
   savedLineups?: { main?: string[]; rotation?: string[] };
   /** Kazanılan Ayın Menajeri ödülü sayısı */
   managerOfMonthCount?: number;
+  /** Kalan sezon içi takım toplantısı hakkı (sezon başı 3) */
+  teamMeetingsLeft?: number;
+  /** Son aylık ödül verilen hafta */
+  lastAwardWeek?: number;
+  /** Aylık ödül arşivi */
+  monthlyAwards?: { week: number; playerName: string; teamName: string; managerName: string }[];
   records?: ClubRecords;
   /** Avrupa kupaları kadro kaydı (Eylül'de kilitlenir, kışın en fazla 3 ekleme) */
   euroRegisteredIds?: string[];

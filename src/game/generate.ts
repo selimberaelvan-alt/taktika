@@ -7,8 +7,10 @@ import { createDomesticCup } from './domesticCup';
 import { createEuroCups } from './europe';
 import { calcWageBudget, DEFAULT_FOREIGN_RULES, formatMoney, playerValue, SQUAD_MIN, startingBudget } from './finance';
 import { pickStartingXI } from './lineup';
+import { generateCoachForTeam } from './fmDepth';
+import { defaultRoleFor } from './positions';
 import { computeTable, initOtherTables } from './table';
-import { Formation, ForeignRule, GameState, LeagueId, ManagerProfile, Match, Player, Position, Team } from './types';
+import { Formation, ForeignRule, GameState, LeagueId, ManagerProfile, Match, Player, Position, SubPosition, Team } from './types';
 
 export const rand = (min: number, max: number) => min + Math.random() * (max - min);
 export const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
@@ -69,9 +71,10 @@ export function generatePlayers(team: Team): Player[] {
       let rating: number;
       let age: number;
       let potential: number;
+      let role: SubPosition;
 
       if (posPreset && i < posPreset.length) {
-        [rating, age, potential] = posPreset[i];
+        [rating, age, potential, role] = posPreset[i];
       } else {
         const starterBias = i < Math.ceil(count * 0.6) ? 1.8 : -3.5;
         let raw = gauss(team.baseStrength + starterBias - 0.8, 3.4);
@@ -85,6 +88,7 @@ export function generatePlayers(team: Team): Player[] {
             : age <= 25
               ? clamp(rating + randInt(1, 4), rating, maxPot)
               : rating;
+        role = defaultRoleFor(pos, i);
       }
       const contractYears = randInt(1, 4);
       // İspanya'da yasal zorunluluk (çoğu oyuncu), diğer liglerde sadece nadir yıldızlarda serbest kalma maddesi bulunur
@@ -101,7 +105,9 @@ export function generatePlayers(team: Team): Player[] {
         nationality,
         name,
         pos,
+        role,
         rating,
+        seasonStartRating: rating,
         potential,
         age,
         contractYears,
@@ -217,7 +223,12 @@ function makePreSeasonFriendlies(teams: Team[], userTeamId: string): Match[] {
 }
 
 export function createNewGame(userTeamId: string, manager?: ManagerProfile): GameState {
-  const teams = TEAMS.map((t) => ({ ...t, division: (t.division ?? 1) as 1 | 2, rivals: t.rivals ? [...t.rivals] : undefined }));
+  const teams = TEAMS.map((t) => ({
+    ...t,
+    division: (t.division ?? 1) as 1 | 2,
+    rivals: t.rivals ? [...t.rivals] : undefined,
+    coach: generateCoachForTeam(t),
+  }));
   const userTeam = teams.find((t) => t.id === userTeamId)!;
   const leagueId = userTeam.leagueId;
   const division = (userTeam.division ?? 1) as 1 | 2;

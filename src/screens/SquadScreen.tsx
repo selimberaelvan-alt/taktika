@@ -15,6 +15,7 @@ import {
   POSITIONS,
   resolveLineup,
 } from '../game/lineup';
+import { playerRole } from '../game/positions';
 import {
   describeTacticProfile,
   formationPositions,
@@ -652,7 +653,7 @@ export function SquadScreen({
                       />
                     </View>
                     <Text style={[styles.nodePos, { color: staminaColor(p.stamina ?? 100) }]}>
-                      {p.pos} · %{p.stamina ?? 100}
+                      {playerRole(p)} · %{p.stamina ?? 100}
                     </Text>
                   </Pressable>
                 );
@@ -685,7 +686,7 @@ export function SquadScreen({
               ]}
             >
               <View style={[styles.posTag, { borderColor: posColor(p.pos) }]}>
-                <Text style={[styles.posTagTxt, { color: posColor(p.pos) }]}>{p.pos}</Text>
+                <Text style={[styles.posTagTxt, { color: posColor(p.pos) }]}>{playerRole(p)}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.name} numberOfLines={1}>
@@ -767,7 +768,7 @@ export function SquadScreen({
             ]}
           >
             <View style={[styles.posTag, { borderColor: posColor(p.pos) }]}>
-              <Text style={[styles.posTagTxt, { color: posColor(p.pos) }]}>{p.pos}</Text>
+              <Text style={[styles.posTagTxt, { color: posColor(p.pos) }]}>{playerRole(p)}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.name} numberOfLines={1}>

@@ -63,6 +63,7 @@ import {
   preparePlayoffRound,
 } from './src/game/playoff';
 import { applyNamePack, TaktikaNamePack } from './src/game/namePack';
+import { MeetingTone, runTeamMeeting, tickWeeklyFMDepth } from './src/game/fmDepth';
 import { applyThemeMode, colors, makeStyles, ThemeMode } from './src/theme';
 
 type Tab = 'home' | 'squad' | 'transfer' | 'fixtures' | 'table';
@@ -184,6 +185,13 @@ export default function App() {
     const { nextGame, teamsUpdated, playersUpdated } = applyNamePack(game, pack);
     update(nextGame);
     return { teamsUpdated, playersUpdated };
+  };
+
+  const handleTeamMeeting = (tone: MeetingTone) => {
+    if (!game) return;
+    const res = runTeamMeeting(game, tone);
+    update(res.nextGame);
+    Alert.alert('Takım Toplantısı', res.summary);
   };
 
   const handleDeleteSlot = async (targetSlot: SaveSlot) => {
@@ -428,7 +436,7 @@ export default function App() {
     if (userLive) {
       runToEnd(userLive);
       const userResult = finishLive(userLive);
-      update(finalizeWeek(cur, [userResult, ...others]));
+      update(tickWeeklyFMDepth(finalizeWeek(cur, [userResult, ...others])));
       setRoute({ name: 'result', matchId: userResult.id });
     }
   };
@@ -485,7 +493,7 @@ export default function App() {
         runToEnd(userLive);
         res.push(finishLive(userLive));
       }
-      cur = finalizeWeek(cur, res);
+      cur = tickWeeklyFMDepth(finalizeWeek(cur, res));
       steps++;
     }
     hapticSuccess();
@@ -509,7 +517,7 @@ export default function App() {
             ? finalizeDomesticCupRound(game, [userResult, ...others])
             : kind === 'euro'
               ? finalizeEuroRound(game, [userResult, ...others])
-              : finalizeWeek(game, [userResult, ...others]);
+              : tickWeeklyFMDepth(finalizeWeek(game, [userResult, ...others]));
     update(next);
     setRoute({ name: 'result', matchId: userResult.id });
   };
@@ -979,6 +987,7 @@ export default function App() {
               onRenamePlayer={handleRenamePlayer}
               onRenameTeam={handleRenameTeam}
               onImportNamePack={handleImportNamePack}
+              onTeamMeeting={handleTeamMeeting}
               onUpdateSettings={handleUpdateSettings}
               themeMode={themeMode}
               onToggleTheme={handleToggleTheme}

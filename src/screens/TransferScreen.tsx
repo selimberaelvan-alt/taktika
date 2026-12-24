@@ -20,6 +20,7 @@ import {
   WEEKS_PER_YEAR,
 } from '../game/finance';
 import { POSITIONS } from '../game/lineup';
+import { playerRole } from '../game/positions';
 import { isRival, NegotiationSession, startNegotiation } from '../game/negotiation';
 import { GameState, IncomingOffer, LeagueId, Player, Position } from '../game/types';
 import { colors, radius, space, makeStyles } from '../theme';
@@ -494,7 +495,7 @@ export function TransferScreen({
                   style={[styles.ratingBox, { borderColor: ratingColor(p.rating) }]}
                 >
                   <Text style={[styles.ratingVal, { color: ratingColor(p.rating) }]}>{p.rating}</Text>
-                  <Text style={styles.ratingPos}>{p.pos}</Text>
+                  <Text style={styles.ratingPos}>{playerRole(p)}</Text>
                   {p.age <= 24 && (p.potential ?? p.rating) > p.rating && (
                     <Text style={{ color: colors.accent, fontSize: 8, fontWeight: '800' }}>↑{p.potential}</Text>
                   )}

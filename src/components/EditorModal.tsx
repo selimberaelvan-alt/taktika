@@ -5,6 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { Alert, FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { exportNamePack, parseNamePack, TaktikaNamePack } from '../game/namePack';
+import { playerRole } from '../game/positions';
 import { GameState, Player, Team } from '../game/types';
 import { colors, makeStyles, radius, space } from '../theme';
 import { TeamBadge } from './TeamBadge';
@@ -258,7 +259,7 @@ export function EditorModal({
                   <Pressable onPress={() => openPlayerEdit(p)} style={styles.row}>
                     <View style={styles.ovrBox}>
                       <Text style={styles.ovrTxt}>{p.rating}</Text>
-                      <Text style={styles.posTxt}>{p.pos}</Text>
+                      <Text style={styles.posTxt}>{playerRole(p)}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.rowTitle} numberOfLines={1}>{p.name}</Text>

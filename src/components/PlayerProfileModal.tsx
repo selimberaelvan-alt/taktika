@@ -2,6 +2,8 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { formatMoney, playerTraits, playerValue, playerWage, WEEKS_PER_YEAR } from '../game/finance';
+import { playerSeasonDelta } from '../game/fmDepth';
+import { playerRoleFull } from '../game/positions';
 import { Player, Team } from '../game/types';
 import { colors, radius, space, makeStyles } from '../theme';
 import { TeamBadge } from './TeamBadge';
@@ -30,6 +32,9 @@ export function PlayerProfileModal({
   const stam = player.stamina ?? 100;
   const morale = player.morale ?? 75;
   const form = player.form ?? 0;
+  const delta = playerSeasonDelta(player);
+  const potGap = Math.max(0, (player.potential ?? player.rating) - player.rating);
+  const devRatio = Math.min(1, player.rating / Math.max(1, player.potential ?? player.rating));
 
   return (
     <Modal visible={!!player} animationType="fade" transparent onRequestClose={onClose}>
@@ -47,7 +52,7 @@ export function PlayerProfileModal({
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{player.name}</Text>
                 <Text style={styles.sub}>
-                  {team ? team.name : 'Serbest Oyuncu'} · {player.pos} · {player.age} yaş
+                  {team ? team.name : 'Serbest Oyuncu'} · {playerRoleFull(player)} · {player.age} yaş
                 </Text>
               </View>
               <Pressable onPress={onClose} hitSlop={10}>
@@ -94,9 +99,37 @@ export function PlayerProfileModal({
               <StatMini label="Kırmızı" value={player.reds} color={colors.red} />
             </View>
 
+            {/* Gelişim & Antrenman Raporu */}
+            <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 10, gap: 6 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>
+                  GELİŞİM RAPORU
+                </Text>
+                <Text
+                  style={{
+                    color: delta > 0 ? colors.accent : delta < 0 ? colors.red : colors.muted,
+                    fontSize: 11,
+                    fontWeight: '800',
+                  }}
+                >
+                  {delta > 0 ? `+${delta} Gelişim` : delta < 0 ? `${delta} Düşüş` : 'Sabit'}
+                  {potGap > 0 ? ` · Potansiyel +${potGap}` : ' · Zirvede'}
+                </Text>
+              </View>
+              <View style={{ height: 5, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' }}>
+                <View style={{ width: `${Math.round(devRatio * 100)}%`, height: '100%', backgroundColor: colors.accent }} />
+              </View>
+            </View>
+
+            {(player.benchStreak ?? 0) >= 4 && (
+              <Text style={{ color: colors.yellow, fontSize: 11, fontWeight: '700', textAlign: 'center' }}>
+                Oynama süresi talep ediyor ({player.benchStreak} haftadır ilk 11 dışında)
+              </Text>
+            )}
+
             {player.releaseClause && player.releaseClause > 0 && (
               <Text style={{ color: colors.yellow, fontSize: 11, fontWeight: '700', textAlign: 'center' }}>
-                📜 Serbest Kalma Maddesi: {formatMoney(player.releaseClause)}
+                Serbest Kalma Maddesi: {formatMoney(player.releaseClause)}
               </Text>
             )}
 
